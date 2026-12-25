@@ -52,22 +52,25 @@ export function useGameState(
 
       const messageType: MessageType = data.base_message.type;
       switch (messageType) {
-        case MessageTypeActionError:
+        case MessageTypeActionError: {
           const errMessage: ActionErrorMessage = data;
           onError(new Error(errMessage.reason));
           break;
-        case MessageTypeGameState:
+        }
+        case MessageTypeGameState: {
           const gameStateMessage: GameStateMessage = data;
           setGameState(gameStateMessage.game_state);
           setConnectionError(null);
           setConnectionErrorType(null);
           break;
-        case MessageTypeConnectionError:
+        }
+        case MessageTypeConnectionError: {
           const connErrMessage: ConnectionErrorMessage = data;
           setShouldReconnect(false);
           setConnectionError(connErrMessage.reason);
           setConnectionErrorType(connErrMessage.error_type);
           break;
+        }
         default:
           onError(new Error("Unexpected message type"));
           break;
@@ -75,7 +78,6 @@ export function useGameState(
     },
     reconnect: shouldReonnect,
     // onError: onError,
-    deps: [gameId, playerId],
   });
 
   function sendMessage(message: ActionMessage) {

@@ -30,7 +30,7 @@ export const makeRequest = async <T>(
 
 export const makePostRequest = async <T>(
   endpoint: string,
-  body: any,
+  body: unknown,
   version: string = "v1",
   options: RequestInit = {}
 ): Promise<T> => {

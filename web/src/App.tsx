@@ -1,3 +1,4 @@
+import Arena from "./pages/Arena";
 import "./App.css";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
@@ -14,6 +15,7 @@ function App() {
       <ToastProvider>
         <Router>
           <Routes>
+            <Route path="/arena" element={<Arena />} />
             <Route path="/" element={<Home />} />
             <Route path="/join" element={<JoinGame />} />
             <Route path="/play" element={<Play />} />

@@ -11,13 +11,22 @@ import {
 import { useEffect, useState } from "react";
 import { FaChevronDown, FaChevronUp, FaInfoCircle } from "react-icons/fa";
 import { useMutation } from "@tanstack/react-query";
-import { makePostRequest } from "@util/MakeRequest";
-import type { CreateGameResponse } from "../types";
+import { makePostRequest } from "@util/makeRequest";
+import type { CreateGameResponse, JoinGameResponse } from "../types";
 
 function Home() {
   const navigate = useNavigate();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showDisclosures, setShowDisclosures] = useState(false);
+
+  const solo = useMutation({
+    mutationFn: () => makePostRequest<JoinGameResponse>("games/solo", {}),
+    onSuccess: ({ game_id, player_id }) => {
+      localStorage.setItem(`player_id_for_${game_id}`, player_id);
+      navigate(`/play?game=${game_id}`);
+    },
+    onError: () => setErrorMessage("Could not start a solo game. Please try again."),
+  });
 
   const createGame = useMutation({
     mutationFn: async () => {
@@ -71,6 +80,18 @@ function Home() {
 
         {/* Action Buttons */}
         <div className="space-y-5 relative z-10">
+          {["localhost", "127.0.0.1"].includes(location.hostname) && (
+            <Button className="w-full" variant="secondary" onClick={() => {
+              window.location.href = "http://127.0.0.1:8081/arena";
+            }}>AI ARENA · WATCH OR PLAY</Button>
+          )}
+          <Button
+            onClick={() => solo.mutate()}
+            className="w-full"
+            loading={solo.isPending}
+          >
+            PLAY WITH 4 BOTS
+          </Button>
           <Button
             onClick={() => createGame.mutate()}
             variant="primary"
@@ -92,7 +113,7 @@ function Home() {
         {/* Footer */}
         <div className="mt-10 pt-6 border-t-4 border-black relative z-10">
           <Text variant="footer" className="text-center mb-4">
-            For 5–10 players • Ages 13+
+            Solo or 5–10 players • Ages 13+
           </Text>
 
           {/* Disclosures */}

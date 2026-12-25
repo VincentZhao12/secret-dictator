@@ -1,0 +1,173 @@
+.arena{background:#f1ebda;color:#211f19;min-height:100vh;padding:18px 4vw 40px;font:16px/1.45 system-ui,sans-serif}
+.arena .wrap{max-width:1060px;margin:auto}
+.arena header,.arena .split,.arena .pick,.arena .controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.arena header{border-bottom:3px solid;padding-bottom:15px;font-size:14px}
+.arena header strong,.arena h1{font-family:"Black Ops One",system-ui}
+.arena h1{font-size:clamp(36px,5vw,60px);line-height:1;text-transform:uppercase}
+.arena h2{font-size:22px;font-weight:800;margin:10px 0}
+.arena .split{margin:24px 0 16px}
+.arena p{margin:10px 0 18px;max-width:680px}
+.arena a{text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.arena .paper,.arena .seats>div{background:#fffaf0;border:2px solid;border-radius:10px;padding:20px;box-shadow:4px 4px #211f19;min-width:0}
+.arena .connect{max-width:660px}
+.arena button,.arena select,.arena textarea{font:inherit;font-weight:650;padding:9px 13px;border:2px solid #211f19;border-radius:6px;background:white;color:#211f19;cursor:pointer;max-width:100%}
+.arena .primary,.arena button[aria-pressed=true]{background:#20211b;color:white}
+.arena button:hover{box-shadow:2px 2px #eb5828}
+.arena button:disabled{opacity:.55;cursor:default}
+.arena .controls{justify-content:flex-start;margin:12px 0 18px}
+.arena .pick{padding:10px 0;border-bottom:1px solid #0002}
+.arena .pick select{width:min(440px,100%)}
+.arena small,.arena .usage{display:block;font:600 12px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}
+.arena .seats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.arena .seats>div{padding:12px}
+.arena .seats b{display:block;font-size:21px}
+.arena .seats .active{background:#ffb95a}
+.arena .out{opacity:.55}
+.arena .layout{display:grid;grid-template-columns:1fr 310px;gap:18px}
+.arena .feed{height:clamp(410px,60vh,780px);overflow-y:auto;overflow-wrap:anywhere}
+.arena .event{padding:10px;background:#eee9dc;text-align:center;font:bold 14px/1.5 monospace;margin:8px 0}
+.arena .line{display:flex;gap:12px;margin:15px 0;font-size:18px}
+.arena .line b{min-width:60px;color:#a63615}
+.arena .track{display:flex;gap:5px;margin:4px 0 8px}
+.arena .track i{border:1px solid;border-radius:3px;height:22px;flex:1;background:#ece7d9}
+.arena .track .blue{background:#4e97d7}.arena .track .red{background:#e35a33}
+.arena hr{margin:16px 0;opacity:.35}
+.arena [role=alert]{background:#ffdbb1;padding:14px;margin-bottom:14px}
+@media(max-width:740px){.arena .layout{grid-template-columns:1fr}.arena .seats{grid-template-columns:repeat(5,minmax(115px,1fr));overflow:auto;padding-bottom:7px}.arena .feed{height:38vh}.arena .line{display:block;font-size:16px}.arena .line b{display:block}.arena header span{display:none}}
+
+/* Match the original board's ink, chunky cards and orange play surface. */
+.arena{background:linear-gradient(135deg,#bd3700,#ff6300 72%,#f44b00);color:#080605;min-height:100vh;padding:18px 3vw 50px}
+.arena .wrap{max-width:1340px}
+.arena header{border-bottom:4px solid black}
+.arena header,.arena h2,.arena h3,.arena .seats b,.arena button,.arena summary,.arena .event,.arena .usage,.arena .line b,.arena .seats strong,.arena th,.arena .pick small{font-family:"Black Ops One",system-ui;font-weight:400;text-transform:uppercase;letter-spacing:.04em}
+.arena header strong{font-size:21px}
+.arena .split{margin:16px 0}
+.arena .paper,.arena .seats>div{border:4px solid black;border-radius:13px;background:#ffd39c;box-shadow:6px 6px 0 black}
+.arena button,.arena select,.arena textarea{border:3px solid black;box-shadow:3px 3px black;background:#fff4db;font-size:14px}
+.arena button:hover{background:#ffae55;color:black;transform:translateY(-1px);box-shadow:4px 4px black}
+.arena .primary,.arena button[aria-pressed=true]{background:#fc600c;color:black}
+.arena .pick>div{max-width:600px;display:grid;gap:6px;flex:1 1 350px;min-width:0}
+.arena .pick>div>select{max-width:100%}
+.arena .pick>div span{font-size:14px}
+.arena .seats{gap:17px;margin:22px 0}
+.arena .seats .active{background:#ffd438;transform:translateY(-4px)}
+.arena .seats svg{display:inline-block;vertical-align:text-bottom;font-size:17px}
+.arena .seats b{overflow-wrap:anywhere;line-height:1.12;margin:7px 0}
+.arena .seats strong{display:inline-block;font-size:12px;padding:2px 8px;margin-top:7px;border-radius:6px;border:2px solid black;color:white;background:black}
+.arena .seats .liberal,.arena .policy.liberal,.arena .mini-hand .liberal{background:var(--color-blue-600,#2675d9)}
+.arena .seats .fascist,.arena .policy.fascist,.arena .mini-hand .fascist{background:var(--color-red-600,#da3c13)}
+.arena .out{opacity:1;background:#dfc5aa!important}
+.arena .layout{grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);gap:26px}
+.arena .desk{display:flex;flex-direction:column-reverse;justify-content:end;gap:18px;min-width:0}
+.arena .board-wrap{min-width:0;overflow-x:auto;padding:3px 10px 12px}
+.arena .board-wrap>div{min-width:535px}
+.arena .feed{background:#fff0d6;height:clamp(350px,48vh,700px)}
+.arena .event{background:#ffca83;border:2px solid black;border-radius:6px;font-size:13px}
+.arena .line{display:block;background:#fffbef;border:2px solid black;padding:12px;border-radius:8px;margin:9px 0;font-size:16px;overflow-wrap:anywhere}
+.arena .line b{display:block;font-size:14px;color:#933517}
+.arena .desk h2{margin:6px 0}
+.arena .desk textarea{width:100%}
+.arena .report{display:grid;gap:22px}
+.arena .report h3{font-size:19px;margin:24px 0 8px}
+.arena .report h2{line-height:1.18;font-size:clamp(20px,2.2vw,32px)}
+.arena .report table{width:100%;text-align:center;margin:0 0 14px;border-collapse:collapse;background:#fff5df}
+.arena td,.arena th{border:2px solid black;padding:8px;font-size:14px}
+.arena th{background:#ffb552}
+.arena th button{padding:4px 8px}
+.arena td:first-child{text-align:left;min-width:180px}
+.arena .matched{background:#a7e6aa}
+.arena .mismatch{background:#ff9e7b}
+.arena .report p{border-radius:6px;padding:8px 12px}
+.arena .moments,.arena .hands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px}
+.arena .moments button{font:600 15px/1.45 system-ui;text-transform:none;text-align:left;letter-spacing:0}
+.arena .moments small{color:#8f2b0d;margin-bottom:5px}
+.arena .hands>div{border:3px solid black;border-radius:10px;padding:16px;background:#fff0d6}
+.arena .cardrun{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
+.arena .policy{display:inline-grid;place-items:center;width:38px;height:50px;border:3px solid black;border-radius:6px;box-shadow:2px 2px black;color:white;font:20px "Black Ops One"}
+.arena .hands>div>div .cardrun{display:inline-flex;vertical-align:middle}
+.arena .hands>div>div .policy{width:25px;height:33px;font-size:14px}
+.arena summary{cursor:pointer;margin:12px 0}
+.arena .saved{margin-top:24px}
+@media(max-width:1000px){.arena .layout{grid-template-columns:1fr}.arena .desk{grid-row:1}.arena .seats{grid-template-columns:repeat(5,minmax(156px,1fr));overflow-x:auto;padding:8px 8px 10px 0}.arena .seats b{font-size:17px}.arena .paper{padding:13px}.arena .desk .feed{height:40vh}.arena header strong{font-size:16px}}
+
+/* Public declarations, private hands and revealed comparisons */
+.arena .speaker,.arena .hand-claim,.arena .private-cards,.arena .declare>div{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.arena .speaker{justify-content:space-between;margin-bottom:5px}
+.arena .pledge,.arena .hand-claim,.arena .private-cards,.arena .comparison>span,.arena .declare legend,.arena .record-check strong{font:700 11px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.arena .pledge,.arena .ballot,.arena .mini-hand{display:inline-flex;align-items:center;gap:6px}
+.arena .ballot,.arena .record-check strong{padding:3px 8px;border-radius:5px;border:2px solid black;box-shadow:1px 1px black;color:#14130e}
+.arena .ballot{white-space:nowrap;font:14px/1 "Black Ops One",system-ui;letter-spacing:.04em;text-transform:uppercase}
+.arena .ballot svg{font-size:11px}
+.arena .ballot.for,.arena td.yes{background:var(--color-orange-600,#fc600c)}
+.arena .ballot.against,.arena td.no{background:#fff4db}
+.arena .hand-claim{border-top:1px dashed #ac926c;margin-top:9px;padding-top:8px}
+.arena .mini-hand{gap:4px}
+.arena .mini-hand>span{display:grid;place-items:center;font:16px/1 "Black Ops One",system-ui;color:white;border:2px solid black;box-shadow:1px 2px black;width:25px;height:33px;border-radius:4px}
+.arena .private-cards{margin:14px 0;font-size:13px}
+.arena .private-cards .mini-hand>span{width:36px;height:48px;font-size:21px}
+.arena .declare{margin:12px 0;min-width:0}
+.arena .declare>div{gap:8px;margin:6px 0 10px}
+.arena .declare button{display:flex;padding:5px 6px 7px;border-width:2px;box-shadow:1px 2px black}
+.arena .declare .mini-hand>span{width:19px;height:26px;font-size:13px}
+.arena .record-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:14px}
+.arena .record-check{border:2px solid;border-radius:8px;padding:12px;background:#fffbef;overflow-wrap:anywhere}
+.arena .comparison{display:grid;grid-template-columns:1fr 1fr;margin:10px 0}
+.arena .comparison>span{display:flex;align-items:flex-start;flex-direction:column;gap:6px}
+.arena .comparison>span+span{border-left:1px dashed #ac926c;padding-left:12px}
+.arena .record-check q{font-size:15px}
+
+.arena td.yes,.arena td.no{font:14px "Black Ops One",system-ui;color:black}
+.arena button:has(>.ballot){padding:0;border:0;background:transparent}
+.arena button>.ballot{padding:10px 16px;font-size:16px;box-shadow:none;border:3px solid black}
+.arena button[aria-pressed=true]:has(>.ballot){outline:3px solid black;outline-offset:3px}
+.arena .declare>div:has(.ballot){gap:16px;margin:10px 4px 14px}
+.arena .election-result{display:grid;gap:8px;background:#fff0d6;text-align:left}
+.arena .election-result>div{display:grid;grid-template-columns:82px 14px 1fr;align-items:center;gap:10px}
+.arena .election-result .ballot{justify-content:center}
+.arena .election-result>div>span:last-child{font:600 14px/1.35 system-ui}
+
+.arena .debugger{overflow-wrap:anywhere}
+.arena .debugger .split{margin-top:0}
+.arena .debugger .nav{border-block:2px solid black;padding:14px 0}
+.arena .debugger .nav select{flex:1;min-width:0}
+.arena .debug-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#191713;color:#fff4db;padding:16px;border-radius:8px}
+.arena .debug-banner h2{color:#ffa456;margin:0}
+.arena .debug-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;margin:14px 0}
+.arena .debug-panels article,.arena .question{border:2px solid black;background:#fff4db;padding:16px;border-radius:8px;min-width:0}
+.arena .debugger article small{margin:12px 0 4px;color:#863205;text-transform:uppercase}
+.arena .debugger details{margin:12px 0 0}
+.arena .debugger summary{cursor:pointer;padding:7px 0;font-size:14px}
+.arena .debugger q{display:block;margin:6px 0}
+.arena .debugger pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 ui-monospace,monospace;background:#fff9eb;max-height:450px;overflow:auto;padding:12px}
+.arena .question{margin-bottom:7px}
+@media(max-width:650px){.arena .debugger .nav select{order:-1;flex-basis:100%}.arena .debugger .nav{justify-content:space-between}}
+
+.arena .report{grid-template-columns:minmax(0,1fr)}
+.arena .report .recap{background:#fff5de;padding:clamp(16px,3vw,42px);overflow-wrap:anywhere}
+.arena .recap .mast,.arena .recap .scene-title{display:flex;gap:12px;align-items:center}
+.arena .recap .mast{border-block:3px solid black;justify-content:space-between;padding:8px 0;flex-wrap:wrap;margin-bottom:24px}
+.arena .recap .mast span{font:22px "Black Ops One",system-ui;text-transform:uppercase}
+.arena .recap .story{max-width:790px;margin:auto}
+.arena .recap .story h2{font:900 clamp(32px,4vw,55px)/1.06 Georgia,serif;text-transform:none;letter-spacing:-.035em}
+.arena .recap .story p{font:19px/1.55 Georgia,serif;max-width:none;padding:0;margin:14px 0 22px}
+.arena .recap .story .lead{font-size:22px}
+.arena .recap .story h3{margin:0;font-size:clamp(17px,2vw,21px);line-height:1.18}
+.arena .recap .scene-title button{white-space:nowrap;background:#ff873e;flex-shrink:0;padding:5px 9px}
+.arena .recap section{border-top:1px solid #9f8967;padding-top:20px}
+.arena .recap blockquote{border-left:5px solid #dd5100;padding-left:10px;margin:16px 0}
+.arena .recap .line{font-size:16px}
+.arena .recap .story .closing{font-weight:bold;border-top:3px solid;padding-top:16px}
+.arena .recap>a{display:block;margin-top:22px;text-align:center}
+
+.arena .recap .awards{margin-top:34px;border:0;padding:0}
+.arena .awards .mast{margin-bottom:15px}
+.arena .award-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:16px}
+.arena button.award{display:flex;flex-direction:column;gap:10px;text-align:left;text-transform:none;letter-spacing:0;font:500 16px/1.4 system-ui,sans-serif;padding:17px;background:#ffcf92;color:#17120b;overflow-wrap:anywhere;border-radius:9px}
+.arena .award .award-title{font:16px/1.2 "Black Ops One",system-ui;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.arena .award-title svg{flex-shrink:0}
+.arena .award strong{font:900 26px/1.1 Georgia,serif}
+.arena .award small{margin-top:auto;display:flex;justify-content:space-between;align-self:stretch;gap:8px;border-top:1px dashed currentColor;padding-top:12px;text-transform:uppercase}
+.arena .award small span:last-child{white-space:nowrap}
+.arena button.award.mvp{color:#fff5de;background:#17120b}
+.arena .award.mvp .award-title,.arena .award.mvp small{color:#ffbd53}
+.arena button.award:is(:hover,:focus-visible){transform:translateY(-3px);box-shadow:4px 6px black}

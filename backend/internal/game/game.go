@@ -1,8 +1,8 @@
 package game
 
 import (
-	"fmt"
-	"math/rand"
+	"crypto/rand"
+	"encoding/hex"
 	"strings"
 	"sync"
 	"time"
@@ -17,24 +17,23 @@ type Game struct {
 	state       models.GameState
 	ID          string
 	HostID      string
-	ActionChan  chan (messages.ActionMessage)
+	solo        bool
+	botPending  bool
+	suspicion   [5]int
 	Connections map[string]*websocket.Conn
 	manager     *Manager
-	connMu      sync.RWMutex
+	mu          sync.Mutex
 }
 
-const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 const maxChatLength = 500
 const maxChatHistory = 200
 
 func generateRandomID(length int) string {
-	seededRand := rand.New(rand.NewSource(time.Now().UnixNano()))
-
-	b := make([]byte, length)
-	for i := range b {
-		b[i] = charset[seededRand.Intn(len(charset))]
+	b := make([]byte, length/2)
+	if _, err := rand.Read(b); err != nil {
+		panic(err)
 	}
-	return string(b)
+	return hex.EncodeToString(b)
 }
 
 func NewGame(manager *Manager) *Game {
@@ -43,9 +42,8 @@ func NewGame(manager *Manager) *Game {
 		state:       models.NewGameState(),
 		manager:     manager,
 		Connections: make(map[string]*websocket.Conn),
-		ActionChan:  make(chan messages.ActionMessage),
 	}
-	go g.Run()
+
 	return g
 }
 
@@ -55,97 +53,69 @@ func (g *Game) SetHostID(id string) {
 }
 
 func (g *Game) AddConnection(id string, conn *websocket.Conn) error {
-	g.connMu.Lock()
-	playerIndex, exists := g.state.PlayerIndexMap[id]
-	if !exists {
-		fmt.Println("player doesnt exist")
-		g.connMu.Unlock()
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	player := g.state.GetPlayerByID(id)
+	if player == nil || player.IsBot {
 		return repository.ErrPlayerNotFound
 	}
-
-	if oldConn, exists := g.Connections[id]; exists && oldConn != nil {
-		fmt.Println("player connection alr exist")
-		// return repository.ErrPlayerAlreadyExists
+	if old := g.Connections[id]; old != nil {
+		old.Close()
 	}
-
-	player := g.state.GetPlayer(playerIndex)
-	if player != nil {
-		player.IsConnected = true
-	}
+	player.IsConnected = true
 	g.Connections[id] = conn
-
-	if len(g.Connections) == len(g.state.Players) && g.state.Phase == models.Paused {
-		g.state.Phase = g.state.ResumePhase
-		g.state.ResumePhase = ""
-	}
-	playerForState := g.state.GetPlayerByID(id)
-	g.connMu.Unlock()
-
-	if playerForState != nil {
-		conn.WriteJSON(messages.NewGameStateMessage(
-			"server",
-			g.state.ObfuscateGameState(*playerForState),
-		))
+	if g.state.Phase == models.Paused {
+		ready := true
+		for _, p := range g.state.Players {
+			if !p.IsBot && !p.IsConnected {
+				ready = false
+			}
+		}
+		if ready {
+			g.state.Phase = g.state.ResumePhase
+			g.state.ResumePhase = ""
+		}
 	}
 	g.broadcastGameState()
-
+	g.scheduleBot()
 	return nil
 }
 
 func (g *Game) CanBeDeleted() bool {
-	return len(g.Connections) == 0 && (g.state.Phase == models.GameOver || g.state.Phase == models.Setup)
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return len(g.Connections) == 0 && (g.solo || g.state.Phase == models.GameOver || g.state.Phase == models.Setup)
 }
 
-func (g *Game) scheduleRemovePlayer(id string) {
-}
-
-func (g *Game) DropConnection(id string) error {
-	g.connMu.Lock()
-	playerIndex, exists := g.state.PlayerIndexMap[id]
-	if !exists {
-		g.connMu.Unlock()
-		return repository.ErrPlayerNotFound
+func (g *Game) DropConnection(id string, conn *websocket.Conn) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.Connections[id] != conn {
+		return
 	}
-
-	player := g.state.GetPlayer(playerIndex)
-	if player != nil {
-		player.IsConnected = false
-	}
-
 	delete(g.Connections, id)
-	if g.state.Phase != models.GameOver && g.state.Phase != models.Setup {
+	g.state.GetPlayerByID(id).IsConnected = false
+	switch g.state.Phase {
+	case models.Setup:
+		g.state.RemovePlayer(id)
+		if g.HostID == id {
+			g.SetHostID("")
+			if len(g.state.Players) > 0 {
+				g.SetHostID(g.state.Players[0].ID)
+			}
+		}
+	case models.GameOver, models.Paused:
+	default:
 		g.state.ResumePhase = g.state.Phase
 		g.state.Phase = models.Paused
 	}
-
-	if g.state.Phase == models.Setup {
-		err := g.state.RemovePlayer(player.ID)
-		if err != nil {
-			g.connMu.Unlock()
-			return err
-		}
-		if len(g.state.Players) == 0 {
-			g.connMu.Unlock()
-			return nil
-		}
-		fmt.Println(g.HostID, id)
-		if g.HostID == id {
-			g.SetHostID(g.state.Players[0].ID)
-		}
-	}
-	g.connMu.Unlock()
 	g.broadcastGameState()
-
-	return nil
-}
-
-func (g *Game) EndGame(winner models.Team) {
-	g.state.EndGame(winner)
-	close(g.ActionChan)
 }
 
 func (g *Game) NewPlayer(username string) (*models.Player, error) {
-	playerID := generateRandomID(16)
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	playerID := generateRandomID(32)
 	player, err := g.state.AddPlayer(playerID, username)
 	if err != nil {
 		return nil, err
@@ -162,29 +132,16 @@ func (g *Game) NewPlayer(username string) (*models.Player, error) {
 }
 
 func (g *Game) broadcastGameState() {
-	g.connMu.RLock()
-	snapshot := make(map[string]*websocket.Conn, len(g.Connections))
 	for id, conn := range g.Connections {
-		snapshot[id] = conn
+		view := g.state.ObfuscateGameState(*g.state.GetPlayerByID(id))
+		writeMessage(conn, messages.NewGameStateMessage("server", view))
 	}
-	g.connMu.RUnlock()
+}
 
-	for id, conn := range snapshot {
-		if conn != nil {
-			player := g.state.GetPlayerByID(id)
-			if player != nil {
-				gameState := g.state
-				if gameState.Phase != models.GameOver {
-					gameState = gameState.ObfuscateGameState(*player)
-				}
-				if err := conn.WriteJSON(messages.NewGameStateMessage(
-					"server",
-					gameState,
-				)); err != nil {
-					println("error sending message")
-				}
-			}
-		}
+func writeMessage(conn *websocket.Conn, msg messages.Message) {
+	conn.SetWriteDeadline(time.Now().Add(3 * time.Second))
+	if err := conn.WriteJSON(msg); err != nil {
+		conn.Close()
 	}
 }
 
@@ -220,33 +177,38 @@ func (g *Game) PlaceCard(card models.Card) bool {
 	return g.state.PlaceCard(card)
 }
 
-func (g *Game) Run() {
-	for {
-		message, ok := <-g.ActionChan
-		if !ok {
-			return
-		}
-		response := g.ProcessActionMessage(message)
-		g.connMu.RLock()
-		conn, exists := g.Connections[message.SenderID]
-		g.connMu.RUnlock()
-
-		if !exists || conn == nil {
-			continue
-		}
-
-		if err := conn.WriteJSON(response); err != nil {
-			println("error writing")
-			continue
-		}
+// All human and timer actions share the room lock and the same validation.
+func (g *Game) HandleAction(id string, conn *websocket.Conn, message messages.ActionMessage) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.Connections[id] != conn {
+		return
 	}
+	message.SenderID = id
+	reply := g.ProcessActionMessage(message)
+	if reply.GetType() == messages.MessageTypeActionError || message.Action == models.ActionInvestigate || message.Action == models.ActionPolicyPeek {
+		writeMessage(conn, reply)
+	}
+	g.scheduleBot()
 }
 
-// SHOULD BE IDIOMATIC
 func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Message {
 	p := g.state.GetPlayerByID(message.SenderID)
 	if p == nil {
 		return messages.NewActionErrorMessage(message.SenderID, messages.NotAllowed)
+	}
+	if p.IsExecuted {
+		return messages.NewActionErrorMessage(p.ID, messages.NotAllowed)
+	}
+	if g.state.Phase == models.Executive && message.Action != models.ActionChatSend {
+		pending := g.state.PendingAction
+		if pending == nil {
+			return messages.NewActionErrorMessage(p.ID, messages.NotAllowed)
+		}
+		acknowledge := message.Action == models.ActionEndTurn && (*pending == models.ActionPolicyPeek || *pending == models.ActionInvestigate)
+		if !acknowledge && message.Action != *pending {
+			return messages.NewActionErrorMessage(p.ID, messages.NotAllowed)
+		}
 	}
 	switch message.Action {
 	case models.ActionChatSend:
@@ -255,16 +217,7 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 			return messages.NewActionErrorMessage(message.SenderID, messages.InvalidAction(message.Action))
 		}
 
-		g.state.ChatHistory = append(g.state.ChatHistory, models.ChatEntry{
-			SenderID:   p.ID,
-			SenderName: p.Username,
-			Text:       trimmedText,
-			SentAtUnix: time.Now().Unix(),
-		})
-		if len(g.state.ChatHistory) > maxChatHistory {
-			g.state.ChatHistory = g.state.ChatHistory[len(g.state.ChatHistory)-maxChatHistory:]
-		}
-
+		g.appendChat(p.ID, p.Username, trimmedText)
 		g.broadcastGameState()
 
 		return messages.NewGameStateMessage(
@@ -365,8 +318,14 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 		}
 
 		targetPlayer := g.state.GetPlayer(message.TargetIndex)
+		if targetPlayer == p {
+			return messages.NewActionErrorMessage(p.ID, messages.InvalidTarget)
+		}
 		if targetPlayer != nil {
 			targetPlayer.IsExecuted = true
+			if g.solo {
+				g.announce(p.Username + " → " + targetPlayer.Username + " · Execution")
+			}
 		}
 
 		if g.state.EndGameIfNecessary() {
@@ -389,7 +348,7 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 			return messages.NewActionErrorMessage(message.SenderID, messages.NotAllowed)
 		}
 
-		if message.Vote == nil {
+		if message.Vote == nil || g.state.Votes[g.state.PlayerIndexMap[p.ID]] != models.VotePending {
 			return messages.NewActionErrorMessage(message.SenderID, messages.InvalidAction(message.Action))
 		}
 
@@ -416,18 +375,15 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 		}
 
 		if votes == eligibleVoters {
+			if g.solo {
+				g.recordVote(yesVotes, eligibleVoters)
+			}
 			if yesVotes > eligibleVoters/2 {
 				g.state.Board.ElectionTracker.FailedElections = 0
 				g.state.ChancellorIndex = g.state.NomineeIndex
 				g.state.Phase = models.Legislation1
 				g.state.PeekerIndex = g.state.PresidentIndex
 
-				// Draw 3 cards
-				if len(g.state.Deck) < 3 {
-					g.state.ShuffleDeck()
-				}
-				g.state.PeekedCards = g.state.Deck[:3]
-				g.state.Deck = g.state.Deck[3:]
 				if g.state.Players[g.state.ChancellorIndex].Role == models.RoleHitler && g.state.Board.FascistPolicies >= g.state.Board.DangerZoneStart {
 					g.state.EndGame(models.TeamFascist)
 					g.broadcastGameState()
@@ -436,6 +392,13 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 						g.state.ObfuscateGameState(*p),
 					)
 				}
+				// Draw 3 cards
+				if len(g.state.Deck) < 3 {
+					g.state.ShuffleDeck()
+				}
+				g.state.PeekedCards = g.state.Deck[:3]
+				g.state.Deck = g.state.Deck[3:]
+
 			} else {
 				g.state.Board.ElectionTracker.FailedElections++
 
@@ -448,6 +411,9 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 					topCard := g.state.Deck[0]
 					g.state.Deck = g.state.Deck[1:]
 
+					if g.solo {
+						g.announce("Three failed elections. Top policy: " + string(topCard) + ".")
+					}
 					if g.PlaceCard(topCard) {
 						g.broadcastGameState()
 						return messages.NewGameStateMessage(
@@ -477,10 +443,7 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 			return messages.NewActionErrorMessage(message.SenderID, messages.NotAllowed)
 		}
 
-		if message.TargetIndex == g.state.PresidentIndex ||
-			message.TargetIndex == g.state.PrevPresidentIndex ||
-			message.TargetIndex == g.state.PrevChancellorIndex {
-
+		if !canNominate(g.state, message.TargetIndex) {
 			return messages.NewActionErrorMessage(message.SenderID, messages.InvalidTarget)
 		}
 
@@ -505,7 +468,7 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 			return messages.NewActionErrorMessage(message.SenderID, messages.NotAllowed)
 		}
 
-		if message.TargetIndex < 0 || message.TargetIndex >= len(g.state.PeekedCards) {
+		if (g.state.Phase != models.Legislation1 && g.state.Phase != models.Legislation2) || message.TargetIndex < 0 || message.TargetIndex >= len(g.state.PeekedCards) {
 			return messages.NewActionErrorMessage(message.SenderID, messages.InvalidAction(message.Action))
 		}
 
@@ -522,6 +485,9 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 			g.state.PeekedCards = nil
 			g.state.PeekerIndex = -1
 
+			if g.solo {
+				g.recordPolicy(remainingCard, removedCard)
+			}
 			g.PlaceCard(remainingCard)
 		}
 
@@ -539,7 +505,7 @@ func (g *Game) ProcessActionMessage(message messages.ActionMessage) messages.Mes
 	case models.ActionRejectVeto:
 
 	case models.ActionEndTurn:
-		if errorMessage := g.validateActionMessage(message, false, false); errorMessage != nil {
+		if errorMessage := g.validateActionMessage(message, true, false); errorMessage != nil {
 			return errorMessage
 		}
 

@@ -101,7 +101,7 @@ export default function Play() {
     <>
       <Game
         state={gameState!}
-        currentPlayerId={playerId ?? ""}
+        currentPlayerId={getPlayerId()}
         onAction={sendMessage}
         gameId={gameId ?? ""}
       />

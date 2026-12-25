@@ -7,7 +7,6 @@ type Options = {
   onMessage?: (event: MessageEvent) => void;
   reconnect?: boolean; // auto-reconnect on close?
   reconnectInterval?: number; // ms
-  deps?: any[];
 };
 
 export function useWebSocket(url: string, options: Options = {}) {
@@ -18,7 +17,6 @@ export function useWebSocket(url: string, options: Options = {}) {
     onMessage,
     reconnect = true,
     reconnectInterval = 2000,
-    deps = [],
   } = options;
 
   const ws = useRef<WebSocket | null>(null);
@@ -29,7 +27,6 @@ export function useWebSocket(url: string, options: Options = {}) {
   const onCloseRef = useRef<typeof onClose>(onClose);
   const onErrorRef = useRef<typeof onError>(onError);
   const onMessageRef = useRef<typeof onMessage>(onMessage);
-  const shouldConnect = useRef<boolean>(true);
 
   useEffect(() => {
     onOpenRef.current = onOpen;
@@ -51,54 +48,42 @@ export function useWebSocket(url: string, options: Options = {}) {
   const [isConnecting, setIsConnecting] = useState(true);
   const [lastError, setLastError] = useState<Event | null>(null);
 
-  const connect = useCallback(() => {
-    if (!shouldConnect.current) {
-      return;
-    }
-    console.log(`attempting to connect to ${url}`);
-    ws.current = new WebSocket(url);
-
-    setIsConnecting(true);
-
-    ws.current.onopen = (event) => {
-      setIsConnected(true);
-      setIsConnecting(false);
-      setLastError(null);
-      onOpenRef.current?.(event);
-    };
-
-    ws.current.onclose = (event) => {
-      setIsConnected(false);
-      setIsConnecting(false);
-      onCloseRef.current?.(event);
-      if (reconnect) {
-        reconnectTimeout.current = setTimeout(connect, reconnectInterval);
-      }
-    };
-
-    ws.current.onerror = (event) => {
-      setLastError(event);
-      setIsConnecting(false);
-      onErrorRef.current?.(event);
-    };
-
-    ws.current.onmessage = (event) => {
-      onMessageRef.current?.(event);
-    };
-  }, [url, reconnect, reconnectInterval, ...deps]);
-
   useEffect(() => {
+    function connect() {
+      const socket = new WebSocket(url);
+      ws.current = socket;
+      setIsConnecting(true);
+      socket.onopen = (event) => {
+        setIsConnected(true);
+        setIsConnecting(false);
+        setLastError(null);
+        onOpenRef.current?.(event);
+      };
+      socket.onclose = (event) => {
+        setIsConnected(false);
+        setIsConnecting(false);
+        onCloseRef.current?.(event);
+        if (reconnect) {
+          reconnectTimeout.current = window.setTimeout(connect, reconnectInterval);
+        }
+      };
+      socket.onerror = (event) => {
+        setLastError(event);
+        setIsConnecting(false);
+        onErrorRef.current?.(event);
+      };
+      socket.onmessage = (event) => onMessageRef.current?.(event);
+    }
     connect();
     return () => {
-      ws.current?.close();
-      if (reconnectTimeout.current) {
-        shouldConnect.current = false;
-        console.log("clearing timeout");
-        clearTimeout(reconnectTimeout.current);
-        reconnectTimeout.current = null;
+      if (reconnectTimeout.current !== null) clearTimeout(reconnectTimeout.current);
+      const socket = ws.current;
+      if (socket) {
+        socket.onopen = socket.onclose = socket.onerror = socket.onmessage = null;
+        socket.close();
       }
     };
-  }, [connect]);
+  }, [url, reconnect, reconnectInterval]);
 
   const sendMessage = useCallback((message: string | object) => {
     if (ws.current && ws.current.readyState === WebSocket.OPEN) {

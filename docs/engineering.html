@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Dictator · One vote through the system</title>
+<style>
+*{box-sizing:border-box}body{--ink:#192b33;--orange:#ff6337;--blue:#c6e4fc;--green:#bcf2d4;background:#f6f5ef;color:var(--ink);margin:0;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1100px,93%);margin:auto}header,footer,.tabs,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{padding:20px 0}header{border-bottom:2px solid}header b{letter-spacing:-.6px}header b:before{content:"✷";font-size:24px;color:#dc4920;vertical-align:middle;margin-right:9px}
+small,.num,code,pre,.arrow,.down,.badge{font: bold 12px/1.5 ui-monospace,Menlo,monospace}small,.num,.badge{text-transform:uppercase;letter-spacing:.07em}
+a{color:inherit;text-underline-offset:4px;font-weight:600;font-size:14px}
+button{font:inherit;font-weight:650;background:none;color:inherit;border:1px solid;padding:10px 15px;cursor:pointer;border-radius:7px}
+button:hover{background:#fff}button[aria-pressed=true],#next{background:var(--ink);color:white;border-color:var(--ink)}
+.tabs{margin:20px 0 30px}.tabs button{flex:1;font-size:14px}.num{margin-right:8px;color:#b33917}[aria-pressed=true] .num{color:#ffab83}
+h1{font-size:clamp(32px,4vw,55px);line-height:1.08;letter-spacing:-.05em;margin:0 0 10px}p{margin:0 0 20px;font-size:18px}
+.diagram{border:1.5px solid;border-radius:14px;padding:30px;background:radial-gradient(#192b331c .85px,transparent 1px) 0 0/15px 15px,#fffefa}
+.map{display:grid;grid-template-columns:1fr .55fr 1.25fr .55fr 1fr;align-items:center;gap:10px}
+.node{border:1.5px solid var(--ink);border-radius:10px;background:#fff;padding:18px;box-shadow:3px 3px var(--ink);text-align:center;font-size:15px}
+.node b{display:block;font-size:20px;letter-spacing:-.04em;margin-bottom:4px}.blue{background:var(--blue)}.green{background:var(--green)}.core{background:var(--ink);color:white;padding:23px 16px}.core small{color:#ffb490}.core b{font-size:26px}
+.node hr{border:0;border-top:1px solid #ffffff45;margin:12px 0}.arrow,.down{text-align:center}.arrow:after{display:block;content:'⟶';font:34px/1 system-ui}.down:after{content:'↓';display:block;font:26px/1 system-ui}
+.stack{display:grid;gap:16px}.return{border:2px dashed #39644c;border-top:0;margin:16px 9% 0;text-align:center;height:26px;position:relative}.return span{display:inline-block;background:#fffefa;padding:0 10px;transform:translateY(12px);font-size:14px;font-weight:650}.return:before{content:'▲';position:absolute;left:-9px;top:-9px;color:#39644c}
+.note{border-left:4px solid var(--orange);margin:23px 0;padding:3px 0 3px 15px;font-size:16px}.choices{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}.choices button{font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:24px}.panel{min-width:0}
+pre{font-size:15px;line-height:1.55;font-weight:500;background:var(--ink);color:#fff;border-radius:10px;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}mark{background:#ffce9b;color:var(--ink);border-radius:4px}
+.flow{display:grid;grid-template-columns:1fr 70px 1fr 70px 1fr;align-items:center}
+.badge{background:#ffdcac;padding:4px 9px;display:inline-block;border-radius:5px}.meter{display:flex;gap:6px;margin:12px 0}.meter span{flex:1;background:var(--green);border:1px solid;border-radius:5px;text-align:center;font-weight:700;padding:8px 0}.meter .no{background:#ffd0bc}.meter .wait{background:#fff;border:dashed 1px}
+.track{display:grid;grid-template-columns:130px 1fr 1fr 1fr;text-align:center;gap:8px;align-items:center;font-size:15px}.track>div{padding:14px 6px;border-radius:6px;border:1px solid}.track b{text-align:left}.track .blank{border:none;color:#69808a}.track .lost{background:#ffd0bc}
+.build{display:grid;grid-template-columns:46px 1fr 1fr;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid #192b3333}.build:last-child{border:0}.build strong{display:grid;place-items:center;background:var(--ink);color:white;border-radius:50%;height:42px;width:42px}.build b{display:block}.build code{font-weight:500}
+footer{border-top:1px solid #192b3350}#prev:disabled{opacity:.4;cursor:default}footer button{font-size:14px}section[hidden]{display:none}
+@media(max-width:760px){.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0 22px}.tabs button{font-size:12px;padding:7px 0}.num{display:block;margin:0}.diagram{padding:16px}.map,.pair,.flow{grid-template-columns:1fr;gap:10px}.map .stack{grid-template-columns:1fr 1fr;gap:9px}.node{padding:12px;font-size:14px}.node b{font-size:17px}.arrow:after{content:' ↓';display:inline;font-size:19px}.return{margin:16px 0 0;border:0;height:auto}.return:before{display:none}.return span{transform:none}.track{grid-template-columns:55px repeat(3,1fr);gap:4px;font-size:12px}.track small{font-size:10px}.track>div{padding:9px 2px;overflow-wrap:anywhere}.build{grid-template-columns:40px 1fr;gap:8px;font-size:14px}.build>div:last-child{grid-column:2}.build strong{width:34px;height:34px}p{font-size:16px}pre{font-size:13px}header b,header a{font-size:13px}header,footer{padding:12px 0}.note{font-size:15px}}
+@media print{section[hidden]{display:block}section{break-before:page}section:first-of-type{break-before:auto}.tabs,footer{display:none}*{print-color-adjust:exact}}
+</style></head>
+<body><main>
+<header><b>SECRET DICTATOR</b><a href="table.html#build">Full proposal ↗</a></header>
+<nav class="tabs" aria-label="Engineering plan"><button><span class="num">01</span>Room</button><button><span class="num">02</span>Bot</button><button><span class="num">03</span>Wire</button><button><span class="num">04</span>Retry</button><button><span class="num">05</span>Build</button></nav>
+<section>
+<h1>One room owns the game.</h1>
+<p>Four votes are in. Kit has the last ballot. Whether Kit is a friend or a bot, the same Go code checks the vote.</p>
+<div class="diagram">
+<div class="map">
+<div class="stack"><div class="node blue"><small>WebSocket</small><b>React client</b>Kit clicks Yes</div><div class="node green"><small>Go worker</small><b>Bot player</b>Kit chooses Yes</div></div>
+<div class="arrow">Either<br>path</div>
+<div class="node core"><small>One queue per room</small><b>Game.Run</b>Check seat + ballot<hr>Apply the vote<hr>Resolve election</div>
+<div class="arrow">Save<br>together</div>
+<div class="node"><small>PostgreSQL</small><b>Batch 82</b>New game state<br>Election events<br>Kit’s receipt</div>
+</div>
+<div class="return"><span>↩ After commit · Send each seat its own view</span></div>
+</div>
+<div class="note"><b>Why this works</b> &nbsp; Only the room changes game state. A slow model or dropped socket can’t block the queue while it waits for a network response.</div>
+</section>
+<section hidden>
+<h1>What does Kit know?</h1><p>Kit saw two red cards. Mara claims she passed a blue. Change what Eli says and watch Kit’s local vote.</p>
+<div class="choices" id="pledge"><button>Eli stays quiet</button><button>Eli promises to avoid Mara</button></div>
+<div class="diagram" aria-live="polite">
+<div class="flow"><div class="stack"><div class="node blue"><small>Public · claim</small><b>Mara</b>“I passed a blue.”</div><div class="node"><small>Kit only · fact</small><b>Red + red</b>Hand from last round</div></div><div class="arrow">Filter</div>
+<div class="node core"><small>Kit’s memory</small><b>Trust in Eli</b>Defended Mara (−1)<hr><span id="reason"></span></div><div class="arrow">Score</div>
+<div class="node green"><small>Local choice</small><b id="vote"></b><div class="meter"><span>Y</span><span>Y</span><span class="no">N</span><span class="no">N</span><span id="last"></span></div><div id="effect"></div></div></div>
+</div>
+<div class="note"><b>Optional ChatGPT call</b> &nbsp; For close votes, send Kit’s filtered view and legal options to the model. After 4 seconds, use the local choice. Skip late replies. No automatic OpenRouter spending.</div>
+<small>Illustrative scoring · Yes above zero · No live inference</small>
+</section>
+<section hidden>
+<h1>What crosses the wire?</h1><p>Kit is human for this example. The socket identifies Kit. The browser sends only a choice and two IDs.</p>
+<div class="diagram pair"><div class="panel"><small>01 · Go → browser &nbsp; / &nbsp; Private menu</small>
+<pre>{
+  "type": "snapshot",
+  "seq": 81,
+  "self": "s3",
+  "decision": {
+    "id": <mark>"d17"</mark>,
+    "options": ["yes", "no"]
+  }
+}</pre>
+<b>d17</b> identifies Kit’s open ballot. Other votes and chat leave it valid.</div>
+<div class="panel"><small>02 · Browser → Go &nbsp; / &nbsp; Submit</small><pre>{
+  "type": "choose",
+  "decision_id": <mark>"d17"</mark>,
+  "command_id": <mark>"c42"</mark>,
+  "option_id": "yes"
+}</pre>
+<small>03 · Go → browser &nbsp; / &nbsp; Committed</small><pre>{"type":"ack",
+ "command_id":<mark>"c42"</mark>, "seq":82}</pre>
+<b>c42</b> identifies this submission. Reuse it on retry.</div></div>
+<div class="note"><b>Result</b> &nbsp; Everyone sees the 3–2 result. Only Jo, the president, receives the three cards. Only Kit receives the receipt.</div>
+</section>
+<section hidden>
+<h1>What if Wi-Fi drops?</h1><p>Keep the seat when the connection disappears. The saved receipt tells us whether the vote counted.</p>
+<div class="choices" id="drop"><button>After save</button><button>Before save</button><button>Substitute still thinking</button></div>
+<div class="diagram" aria-live="polite"><div class="track" id="track"></div><div class="note" id="result" style="margin-bottom:0"></div></div>
+<div class="note"><b>Two separate checks</b> &nbsp; Ignore a close from an old socket. Reject a bot result if the human has reclaimed the decision. Substitutes require pregame opt-in.</div>
+</section>
+<section hidden>
+<h1>Build one election first.</h1><p>Start from main. Reuse the bot lobby controls from the bots branch. Each change has a playable check.</p>
+<div class="diagram">
+<div class="build"><strong>1</strong><div><b>Extract rules + private views</b><code>game/rules.go · models/view.go</code></div><div>Resolve a 2–2 tie. Only the president sees the draw.</div></div>
+<div class="build"><strong>2</strong><div><b>Route inputs through one queue</b><code>game/game.go · handlers/play_ws.go</code></div><div>Refresh mid-vote. The old tab can’t remove the new one.</div></div>
+<div class="build"><strong>3</strong><div><b>Schedule local bots</b><code>game/scheduler.go · bot/local.go</code></div><div>One human + four bots finish a game with zero model calls.</div></div>
+<div class="build"><strong>4</strong><div><b>Persist state and receipts</b><code>game/store.go · useGameState.ts</code></div><div>Restart after saving c42. Retry it. Verify one draw.</div></div>
+<div class="build"><strong>5</strong><div><b>Add local ChatGPT sign-in</b><code>bot/chatgpt.go · routes/routes.go</code></div><div>Replay Kit’s dispute with a three-call cap. Test timeout fallback.</div></div>
+</div>
+<div class="note">Proposed changes only. <a href="table.html#files">File map ↗</a> &nbsp; <a href="table.html#signin">Sign-in details ↗</a> &nbsp; <a href="table.html#checks">Test cases ↗</a></div>
+</section>
+<footer><button id="prev">← Back</button><small id="count"></small><button id="next">Next →</button></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),tabs=[...document.querySelectorAll('nav button')],pages=[...document.querySelectorAll('section')],names=['room','bot','wire','retry','build'];
+let page=0;
+function select(list,i){list.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))}
+function show(){page=Math.max(0,names.indexOf(location.hash.slice(1)));select(tabs,page);pages.forEach((s,j)=>s.hidden=j!==page);el('prev').disabled=!page;el('next').textContent=page===4?'Start over ↺':'Next →';el('count').textContent='Proposal · '+(page+1)+' / 5';window.scrollTo(0,0)}
+function go(i){location.hash=names[i]}
+tabs.forEach((b,i)=>b.onclick=()=>go(i));el('prev').onclick=()=>go(page-1);el('next').onclick=()=>go((page+1)%5);window.onhashchange=show;
+function options(id,fn){const buttons=[...el(id).children];buttons.forEach((b,i)=>b.onclick=()=>{select(buttons,i);fn(i)});buttons[0].click()}
+options('pledge',i=>{el('reason').textContent=i?'Public promise (+2)':'No promise (+0)';el('vote').textContent=i?'+1 → Yes':'−1 → No';el('last').className=i?'':'no';el('last').textContent=i?'Y':'N';el('effect').textContent=i?'3–2 · Jo draws three':'2–3 · Election fails'});
+const cases=[
+['Send c42','Lose Wi-Fi','Retry c42','Save vote','Ack lost','Find receipt','Saved','Saved','Saved','Return the original receipt. Kit voted once. Jo draws once.'],
+['Send c42','Lose Wi-Fi','Retry c42','No delivery','Keep d17 open','Accept c42','Pending','Pending','Saved','No receipt exists. If d17 is still open, process c42 once. Otherwise refresh the view.'],
+['Go offline','Return','Choose yes','Bot gets d17','Replace with d18','Ignore late d17','Pending','Pending','Human vote','Kit returns before the substitute commits. Only the new ballot d18 can count.']];
+options('drop',i=>{const c=cases[i];el('track').innerHTML='<span></span><small>First</small><small>Then</small><small>Finally</small>'+['Kit','Room','Ballot'].map((r,k)=>'<b>'+r+'</b>'+c.slice(k*3,k*3+3).map(t=>'<div class="'+(/lost|Lose|offline|No delivery|Ignore/.test(t)?'lost':k===2?'green':'blue')+'">'+t+'</div>').join('')).join('');el('result').textContent=c[9]});show();
+</script></body></html>

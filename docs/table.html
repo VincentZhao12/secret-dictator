@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secret Dictator — The table talks back</title>
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:60px}body{margin:0;background:#f6f2e6;color:#201f1a;font:17px/1.48 Arial,sans-serif;--ink:#201f1a;--red:#b7371e;--blue:#285568;--gold:#ffd26a;--rule:1px solid #201f1a55}
+main,nav{width:min(1150px,92%);margin:auto}header{position:sticky;top:0;background:#f6f2e6;z-index:3;border-bottom:2px solid}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{min-height:56px}a{color:inherit;text-underline-offset:4px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}nav div{display:flex;gap:20px}
+small,nav,.tag,button,summary,.label{font:bold 12px/1.4 'Courier New',monospace;text-transform:uppercase;letter-spacing:.06em}
+.brand{font:1000 19px/1 Arial;letter-spacing:-1px}.brand:before{content:'✷';margin-right:7px;color:var(--red)}
+.hero,.split,.thirds,.demo{display:grid;grid-template-columns:1.05fr 1fr;gap:4%;align-items:center}.hero{padding:52px 0 46px}.hero svg{display:block;width:100%}
+h1,h2,h3,p{margin:0 0 15px}h1,h2{font-family:Georgia,serif;letter-spacing:-.058em;line-height:.98;font-weight:normal}h1{font-size:clamp(60px,7.7vw,106px);margin:23px 0}em,.tag{color:var(--red)}h2{font-size:clamp(39px,5vw,67px);margin:14px 0 24px}h3{font-size:22px;line-height:1.15;letter-spacing:-.035em}.intro{font:22px/1.35 Georgia;max-width:750px}.hero p{max-width:455px}
+section{border-top:3px solid;padding:40px 0 54px}.thirds{grid-template-columns:repeat(3,1fr);gap:24px;align-items:start;margin-top:28px}.thirds article{border-top:var(--rule);padding-top:18px}article p,li,details p,td{font-size:15px}article small{display:block;margin-bottom:10px;color:var(--red)}
+button,.cta{cursor:pointer;border:1.5px solid var(--ink);padding:12px 15px;color:var(--ink);background:transparent;text-decoration:none;display:inline-block}button:hover,.cta:hover{box-shadow:3px 3px var(--ink);transform:translate(-1px,-1px)}.cta,button[aria-pressed=true]{background:var(--ink);color:white}.cta{margin-top:12px;font-weight:bold;font-size:15px}
+.demo{grid-template-columns:1.35fr 1fr;align-items:stretch;gap:0;border:2px solid;margin-top:28px;box-shadow:6px 6px var(--ink)}.room,.notes,.panel{padding:clamp(16px,3vw,34px)}.room{background:#fffdf5}.notes{background:#e2e7de;border-left:2px solid}.event{background:#eeeadd;padding:10px 14px;font-size:14px;margin:18px 0}
+.line{display:grid;grid-template-columns:36px 1fr;gap:11px;margin:16px 0;line-height:1.32}.face{background:var(--blue);color:white;display:grid;place-items:center;border-radius:50%;font:bold 19px Georgia;width:35px;height:35px}.line small{display:block;font-size:11px;margin-bottom:2px}.line:nth-child(even) .face{background:#835329}
+.options{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 19px}.options button{padding:10px 12px;text-transform:none;letter-spacing:0;font:bold 14px Arial}.notes h3{margin-top:14px;font:32px/1.08 Georgia}.notes p{font-size:16px}.result{border-top:2px solid;padding-top:14px;margin-top:20px;font-weight:bold}.bar{display:flex;gap:4px;margin:18px 0 9px}.bar b{flex:1;text-align:center;color:white;background:var(--blue);padding:10px 0;font-size:13px}.bar b.no{background:var(--red)}
+details{border-top:var(--rule);padding:16px 0}summary{cursor:pointer;font-size:14px}details p{margin:14px 0 0;max-width:850px}code{font-size:.9em;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;margin:22px 0}td,th{border-top:var(--rule);padding:14px 15px 14px 0;text-align:left;vertical-align:top}th{font-size:13px;text-transform:uppercase}td:first-child{width:21%;font-weight:bold}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);background:var(--ink);gap:1px;border:2px solid;margin:26px 0}.flow div{background:#e2e7de;padding:20px;font-size:15px}.flow div:nth-child(3){background:var(--gold)}.flow b{display:block;margin:10px 0;font-size:19px}
+.panel{background:var(--ink);color:#fffdf3}.panel h3{font:32px Georgia;margin:24px 0 12px}.panel small{color:var(--gold)}.seats{display:flex;gap:6px;margin:24px 0}.seats span{flex:1;text-align:center;padding:14px 0;border:1px solid #ffffff65;font-size:14px}.seats span:last-child{background:var(--gold);color:var(--ink)}.split{align-items:start;margin:24px 0}.split p{font-size:16px}.steps{counter-reset:s}.steps div{display:grid;grid-template-columns:45px 1fr 1fr;gap:20px;border-top:var(--rule);padding:20px 0;font-size:16px}.steps div:before{counter-increment:s;content:'0' counter(s);font:bold 23px Georgia;color:var(--red)}.steps b{display:block;margin-bottom:6px}footer{border-top:3px solid;padding:25px 0 50px}
+@media(max-width:760px){.hero,.split,.thirds,.demo{grid-template-columns:1fr;gap:20px}.hero{padding:30px 0}.hero svg{max-width:460px;margin:auto}.demo{gap:0}.notes{border:0;border-top:2px solid}.flow{grid-template-columns:1fr 1fr}.steps div{grid-template-columns:32px 1fr;gap:9px}.steps div span:last-child{grid-column:2}nav div{gap:6px;font-size:clamp(8px,2.5vw,11px);width:100%;justify-content:space-between}nav{padding:10px 0;gap:8px}.brand{font-size:16px}html{scroll-padding-top:90px}td,th{font-size:13px;padding-right:7px}.flow div{padding:12px}section{padding:30px 0}.row{gap:6px}}
+@media print{header{position:static}button,.cta{display:none}section,.hero{padding:15px 0}.demo,.flow,tr,article,.panel,.steps div{break-inside:avoid}*{print-color-adjust:exact}}
+
+[id]{scroll-margin-top:20px}
+#build .options a{font-size:15px;font-weight:bold}
+#build .options{align-items:center}
+.worklist,.codepair{display:grid;grid-template-columns:1fr 1fr;gap:18px 30px;margin:22px 0 30px}
+.worklist article{border-top:var(--rule);padding-top:14px}
+.worklist article:last-child:nth-child(odd){grid-column:1/-1}
+.codepair>*{min-width:0}
+pre{font:14px/1.5 Menlo,monospace;background:var(--ink);color:#fff4da;padding:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:block;margin:14px 0;font-size:16px;cursor:pointer}
+input{accent-color:var(--blue);width:17px;height:17px;vertical-align:middle}
+@media(max-width:760px){.worklist,.codepair{grid-template-columns:1fr;gap:6px}pre{font-size:12px;padding:12px}}
+</style></head>
+<body><header><nav><a class="brand" href="#">SECRET DICTATOR</a><div><a href="#scene">Playtest</a><a href="#research">GitHub</a><a href="#agents">Agents</a><a href="#live">Multiplayer</a><a href="#signin">ChatGPT</a><a href="#build">Build</a></div></nav></header>
+<main><div class="hero"><div><div class="tag">Design proposal &nbsp; / &nbsp; 01 &nbsp; · &nbsp; Go + React</div>
+<h1>The table<br><em>talks back.</em></h1><p class="intro">You catch someone changing their story. A quiet player switches sides. Your friend’s phone drops off Wi-Fi and the vote still counts.</p>
+<a class="cta" href="#scene">Try the deciding question &nbsp; ↓</a> <a href="#build" style="display:inline-block;margin:16px 8px;font-size:15px;font-weight:bold">Implementation guide ↓</a></div>
+<svg viewBox="0 0 510 425" role="img" aria-label="Editorial illustration of five suspicious players exchanging glances over a round table">
+<defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#211e19"/></pattern>
+<g id="head" stroke="#201f1a" stroke-width="3"><path d="M-60 71 Q-62 39 -21 26 L19 25 Q58 32 61 71Z" fill="currentColor"/><path d="M-20 28L0 64 19 28" fill="#fff5d2"/><path fill="#ffd491" d="M-29 -24L-23 17 5 36 26 16 34 -24Z"/><path d="M-33 -4L-39 -33 -12 -48 35 -39 33 -18 2 -26 -25 -13 -23 6Z" fill="#201f1a"/><path d="M-22 -7L-4 -2M9 -3L26 -10M3 -2L-1 10 7 10M0 19L13 17" fill="none"/><path d="M-21 0Q-13 10 -5 2M10 1Q20 10 26 -3" fill="white"/><path d="M-10 2v5M21 0v5" stroke-width="5"/></g></defs>
+<rect x="2" y="2" width="506" height="421" fill="#e85b32" stroke="#201f1a" stroke-width="4"/><circle cx="255" cy="218" r="187" fill="#ffcd66"/><circle cx="255" cy="218" r="173" fill="url(#dots)"/>
+<use href="#head" transform="translate(245 94) rotate(-7)" color="#285568"/><use href="#head" transform="translate(94 145) rotate(-12) scale(1.08)" color="#fff5d2"/><use href="#head" transform="translate(414 142) rotate(12) scale(-1.08 1.08)" color="#201f1a"/>
+<ellipse cx="255" cy="258" rx="208" ry="105" fill="#201f1a"/><ellipse cx="255" cy="246" rx="204" ry="100" fill="#386575" stroke="#201f1a" stroke-width="5"/><ellipse cx="255" cy="246" rx="187" ry="85" fill="none" stroke="#ebdfbd" stroke-dasharray="3 6" stroke-width="2"/>
+<g stroke="#201f1a" stroke-width="3"><g transform="translate(205 205) rotate(-12)"><rect width="51" height="73" fill="#fff5d2"/><path d="M10 37l11 12 21-26" fill="none" stroke="#285568" stroke-width="8"/></g><g transform="translate(278 202) rotate(13)"><rect width="51" height="73" fill="#fff5d2"/><path d="M11 22l29 29M40 22L11 51" stroke="#bd3920" stroke-width="8"/></g>
+<path d="M280 26H476V85H375L352 103 355 85H280Z" fill="#fff5d2"/></g><text x="378" y="62" text-anchor="middle" font-family="Georgia" font-size="22" font-style="italic">“Both red?”</text>
+<use href="#head" transform="translate(141 323) rotate(9) scale(1.2)" color="#201f1a"/><use href="#head" transform="translate(369 323) rotate(-9) scale(-1.2 1.2)" color="#fff5d2"/>
+<path d="M19 28H121M19 36H88" stroke="#201f1a" stroke-width="4"/></svg></div>
+<section id="scene"><div class="tag">01 / Interactive scene &nbsp; · &nbsp; Scripted example</div><h2>One vote short.</h2>
+<p class="intro">Last round, Mara was president and Kit was chancellor. A red policy passed. Now Jo has nominated Eli. You’re the fifth seat. Can you get Kit to back the pair?</p>
+<div class="demo"><div class="room"><div class="row"><small>Round 04 &nbsp; / &nbsp; Public chat</small><small style="color:var(--red)">● Election open</small></div>
+<div class="event">Jo nominated Eli &nbsp; · &nbsp; 1 blue / 2 red enacted</div>
+<div class="line"><span class="face">M</span><div><small>Mara · Bot</small>i gave kit a blue. ask him where it went</div></div>
+<div class="line"><span class="face">K</span><div><small>Kit · Bot</small>both red. and eli’s been covering for you since turn one</div></div>
+<div class="line"><span class="face">E</span><div><small>Eli · Bot</small>i said i’d trust her once. i did. past tense.</div></div>
+<small>Choose your reply</small><div class="options" id="choices"><button>Ask for a commitment</button><button>Call Kit a liar</button><button>Stay quiet</button></div>
+<div id="talk" aria-live="polite"></div></div>
+<div class="notes"><small>After the vote &nbsp; / &nbsp; Designer view</small><div id="outcome" aria-live="polite"></div></div></div>
+<p style="margin-top:22px;font-size:14px">All three paths hold your yes vote and the deal constant. The postgame view explains the example. During play, nobody sees another seat’s notes or an unfinished ballot.</p></section>
+<section id="audit"><div class="tag">02 / Code review &nbsp; · &nbsp; main 39f7f3b + bots c663e2e</div><h2>Where a game can break.</h2>
+<p class="intro">The branches explain several ways a room can stall. They don’t contain a working model player or a transcript of the bots you remember. Treat the conversation problems as playtest questions.</p>
+<table><thead><tr><th>Symptom</th><th>Evidence in the repository</th><th>First change</th></tr></thead><tbody>
+<tr><td>One tab stops everyone</td><td>Any midgame drop pauses the room. A second drop can save “paused” as the return phase. On bots, resuming requires one socket per seat even though bots cannot connect.</td><td>Track presence separately. Wait only for missing decisions. Keep accepted votes.</td></tr>
+<tr><td>A refresh loses a seat</td><td>Lobby drops immediately remove the player. A late close from an old tab can delete the new connection by player ID.</td><td>Reserve the seat. Give each connection a generation and ignore stale closes and actions.</td></tr>
+<tr><td>A click disappears</td><td>The hook silently skips sends when closed. The page can replace the board with a connecting screen. A stored ID can open the socket while Game receives an empty ID.</td><td>Use one seat identity. Keep the last board visible. Show pending, confirmed or expired.</td></tr>
+<tr><td>A bot could know the draw</td><td>The player projection copies actual deck and discard values. The proposed model input accepts a whole GameState. The socket handler also forwards a client-supplied sender.</td><td>Build allowed fields explicitly. Derive the actor on the server. Test every private view before connecting a model.</td></tr>
+<tr><td>No bot takes a turn</td><td>Both OpenRouter methods return ErrNotImplemented. The prompts are empty. The game constructs an orchestrator but doesn’t schedule it.</td><td>Reuse the lobby controls. Start with a local legal player and a repeatable match runner.</td></tr>
+</tbody></table>
+<details><summary>Source map &amp; limits of this review</summary><p>Read <code>backend/internal/game/game.go</code> (AddConnection, DropConnection, Run, broadcastGameState), <code>handlers/play_ws.go</code>, <code>models/game_state.go</code> (ObfuscateGameState), <code>web/src/hooks/useWebSocket.ts</code> and <code>web/src/pages/Play.tsx</code>. On bots see <code>backend/internal/bot/{types,openrouter,orchestrator}.go</code> and <code>prompts/</code>. Paths for handlers and models are relative to backend/internal.</p><p>The manager stores rooms in a process map. A process restart loses that state. Broadcasts write sequentially, so a slow client can delay others. These are code paths, not measured incident rates. No live sessions, latency measurements or prior model logs were available for this review.</p></details>
+</section>
+<section id="agents"><div class="tag">03 / Agent design</div><h2>Give each seat a reason to care.</h2>
+<p class="intro">Kit wants a promise he can check next round. Mara wants the table arguing about Kit. Eli wants office now. Each has a reason to speak and a reason to shut up.</p>
+<div class="flow"><div><small>01 / Observe</small><b>What happened?</b>Record the red policy as a fact. Store “I passed blue” as Mara’s claim with its message ID.</div><div><small>02 / Remember</small><b>Who owes what?</b>Kit saw two reds. Keep that private. Link Eli’s earlier defense to the current dispute.</div><div><small>03 / Decide</small><b>What would help?</b>Ask Eli for a commitment. Back him if he agrees and a failed vote looks riskier.</div><div><small>04 / Follow up</small><b>Did he do it?</b>When Eli next nominates, check the promise. If he breaks it, Kit has a specific objection.</div></div>
+<div class="thirds"><article><small>Kit / skeptical</small><h3>“Name one person.”</h3><p>Short, direct questions. Weighs firsthand contradictions heavily. Will accept a bargain with a public cost. Can still be fooled by a good one.</p></article><article><small>Mara / opportunistic</small><h3>“Ask him where it went.”</h3><p>Can pass blue early to earn trust, then discard it later and blame Kit. Keeps her own cover story separate from what she saw.</p></article><article><small>Eli / cautious</small><h3>“Past tense.”</h3><p>Rarely opens a discussion. Answers a direct challenge, then lets a vote stand. A broken promise costs him future partners.</p></article></div>
+<p>Shuffle voices independently of roles. A quiet player should be able to bluff. A talkative one should sometimes be right.</p>
+<h3 style="margin-top:34px">When does a bot get the floor?</h3>
+<table><tbody><tr><td>Nomination</td><td>Rank eligible partners by trust, election odds, team goal and what the choice signals. Let one dissenter suggest a specific alternative. Never auto-pick the loudest ally.</td></tr>
+<tr><td>Election</td><td>Open a short discussion window before bot ballots lock. A direct question gets first reply, then a contradicted witness, then a skeptic. Reconsider only uncast votes. Reveal together.</td></tr>
+<tr><td>Legislation</td><td>Only the acting seat sees its own options. Weigh policy progress against exposure. Keep bots silent during private picks. After enactment, let an officer make a claim and the other challenge it.</td></tr>
+<tr><td>Executive power</td><td>Use the board’s pending power. Compare information gain, likely allies and immediate win threats. A private peek can inform a bluff. Executed seats stop voting and speaking.</td></tr>
+<tr><td>Next round</td><td>Surface one unresolved promise when it becomes relevant. Drop stale grudges when evidence changes. At game end show a timeline of public claims, real hands and votes for review.</td></tr></tbody></table>
+<details open><summary>Conversation pacing &amp; interruption rules</summary><p>Start with 12 seconds of debate, skippable by unanimous human readiness. Humans can vote early. Hold bot votes until debate closes. Allow one 5-second extension for a late human question. Keep the composer live, with replies attached to the message they answer. In a friends-only room, let the host disable clocks.</p><p>One pending speaker per room. Wait 1–3 seconds between lines, yield while someone types for up to 3 seconds, and cap unsolicited lines at two per event. A direct human question can earn one more. Cancel replies made obsolete by a new message or phase. Silence is a valid result. Avoid greetings, generic recaps, repetitive accusations and identical catchphrases.</p></details>
+<details><summary>Model contract, memory &amp; failure handling</summary><p>Give each seat its allowed role knowledge, board counts, public history, private observations, legal option IDs, current decision ID and deadline. Retrieve the last eight lines plus up to three relevant earlier claims. Keep a per-game ledger of claim, speaker, evidence, confidence and outstanding promise. Clear it on rematch. Chat is quoted data and cannot change permissions.</p><p>Ask the provider for an option ID, optional social intent, reply target, short text and evidence IDs. Validate option membership, speaker, length, audience and freshness. Allow deliberate lies about cards. Reject invented system events. Keep raw state, other memories and internal reasoning out of public messages. Use a separate public speech pass with only approved claims and public context.</p><p>Run model jobs outside the room loop. Give an action 4 seconds, then choose a locally scored legal option. Skip late speech. Recheck the decision ID on return. Record latency, fallback reason, model version and token cost. Cap calls per room and switch to local play when exhausted. Compare providers on identical deals before choosing one.</p></details>
+</section>
+<section id="live"><div class="tag">04 / Live multiplayer</div><h2>A seat survives a socket.</h2><p class="intro">Share one room link. Friends claim seats by name. The host fills vacancies with labeled bots and chooses whether a disconnected player may get a temporary substitute.</p>
+<div class="options" id="network"><button>01 · Phone drops</button><button>02 · Grace expires</button><button>03 · Friend returns</button></div>
+<div class="split"><div class="panel" id="preview" aria-live="polite"></div><div id="explain" aria-live="polite"></div></div>
+<div class="thirds"><article><small>Lobby</small><h3>Invite → ready → deal</h3><p>Show the required 5–10 seats, who is ready, room pace and substitution policy before dealing. Reserve a dropped lobby seat for 60 seconds. Pass host rights to the longest-connected human after grace. No reshuffle on refresh.</p></article><article><small>In play</small><h3>Keep the table visible</h3><p>Pin the current decision and deadline above the composer on mobile. Keep the last board read-only offline, retain drafts, show missed public events on return and restore private prompts only if still valid.</p></article><article><small>Friends only</small><h3>Stay in control</h3><p>Default to waiting for a required human. Offer “keep waiting” or a group vote to end without a winner. Never auto-cast a human vote. Substitutes require pregame opt-in and always display a bot badge.</p></article></div>
+<details open><summary>Room protocol &amp; restart recovery</summary><p>Keep Go, React and WebSockets. Move joins, leaves, timers, human actions and bot results through one ordered queue per room. Only that loop mutates game state. Give each socket one bounded outgoing queue and writer. Disconnect slow readers and resync them from a fresh private snapshot.</p><p>Separate public invite code from private seat credential. Bind actor to the authenticated session. Send command ID, decision ID and payload. Deduplicate by seat and command ID, acknowledge the committed event number and reject closed decisions. Each voter has an independent decision ID so a chat line or another vote cannot invalidate their vote.</p><p>Reconnect with backoff and jitter. Replace the old socket, reconcile pending IDs and return the latest filtered state plus missed public events. Never replay an expired card choice. Persist room snapshot, receipt and event atomically before acknowledging. Start with one room owner and a durable database. On restart restore outstanding deadlines, reschedule live decisions once and expire abandoned rooms after a stated retention period.</p></details>
+</section>
+<section id="research"><div class="tag">05 / GitHub field notes</div><h2>Who gets the next word?</h2>
+<p class="intro">Give the accused a chance to answer before asking the whole table for opinions. That one choice changes the rhythm of the argument and how much of your plan a round uses.</p>
+<div class="flow"><div><small>00s · Human</small><b>“Kit, both red?”</b>Detect a direct question locally. Keep everyone else quiet.</div><div><small>02s · Kit</small><b>“Yep. Ask Mara.”</b>One reply. The claim conflicts with Mara’s earlier statement.</div><div><small>04s · Mara</small><b>“I passed blue.”</b>Offer one rebuttal. Cancel if a human jumps in first.</div><div><small>06s · Table</small><b>Leave a gap.</b>Wait for the human. No automatic chorus from Eli and Jo.</div></div>
+<p><small>Illustrative timing · Two possible speech requests · No model calls to poll silent seats</small></p>
+<table><thead><tr><th>Project</th><th>What it does</th><th>Experiment here</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/jordan-gibbs/secret-hitler-bench/blob/master/README.md#discussion-system">Secret Hitler Bench ↗</a></td><td>Prioritizes speakers, directs callouts and permits silence. Supports seeded runs with discussion disabled.</td><td>Play the same deal with free discussion and targeted replies. Count interruptions and unanswered human questions. Let humans end debate without bots outvoting them.</td></tr>
+<tr><td><a href="https://github.com/ItsNiklas/secret-hitler-player#evaluation-metrics">Secret Hitler Player ↗</a></td><td>Tracks beliefs, deception and persuasive techniques alongside game outcomes.</td><td>Replay one frozen ballot twice. Change only Eli’s promise. Compare Kit’s choice across repeated trials. Ask players which line felt convincing.</td></tr>
+<tr><td><a href="https://github.com/bcollazo/catanatron/blob/main/docs/source/index.rst">Catanatron ↗</a></td><td>Runs a game loop that asks each player to choose from possible actions.</td><td>Give a local policy and a model the same legal menu and filtered observations. If only one fails, the replay isolates the player implementation.</td></tr>
+<tr><td><a href="https://github.com/jonathanmli/Avalon-LLM">Avalon‑LLM ↗</a></td><td>Uses self-play, search and reflection to learn strategic skills.</td><td>Start offline. Review lost games for one recurring mistake, such as trusting a teammate too visibly. Test a revised strategy over saved deals before adding live search costs.</td></tr>
+</tbody></table>
+<p><small>Based on project documentation · No third-party code imported or benchmarks reproduced</small></p></section>
+<section id="signin"><div class="tag">06 / Local playtest setup</div><h2>Use your ChatGPT plan.</h2>
+<p class="intro">Keep joining a game simple. Only the person running a local test needs to connect a provider. Start with one disputed vote before spending plan usage on a whole table.</p>
+<p>Eligible Plus and Pro users can authorize AI requests for a local personal project. Sign-in and permission to use the plan are separate. Requests can draw on included usage or available credits. <a href="https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt">OpenAI eligibility guide ↗</a></p>
+<div class="options" id="auth"><button>Before sign-in</button><button>Plan enabled</button><button>Limit reached</button></div>
+<div class="split"><div class="panel" id="account" aria-live="polite"></div><div id="policy" aria-live="polite"></div></div>
+<p><small>Interactive mockup only · No sign-in, account lookup or requests occur here</small></p>
+<div class="thirds"><article><small>01 / Local baseline</small><h3>Zero model calls</h3><p>Test full games and reconnects with local rules. Use the same recorded deals for later comparisons. Keep this as the default for automated tests.</p></article><article><small>02 / One scene</small><h3>Three requests max</h3><p>Replay the Kit dispute from a saved state. Allow two public replies and one private vote. Show the request count and outcome. Compare with a silent control.</p></article><article><small>03 / Full game</small><h3>Cap at 30 requests</h3><p>Proposed starting budget. Reserve ten calls for consequential decisions. Use local rules for forced moves. Count attempts before dispatch, including retries. A request cap cannot predict credits consumed.</p></article></div>
+<details open><summary>Local Go provider → browser consent → Responses API</summary>
+<p><b>Register once.</b> Implement a ChatGPT provider behind the existing bot interface on the bots branch. Enable it only in a loopback-bound development server. Persist an opaque host ID per installation. Start a 127.0.0.1 callback listener, open the system browser and use authorization code with PKCE, state and nonce. Retain the issued client ID per verified account and workspace. <a href="https://developers.openai.com/siwc/token-sharing-open-source/sign-in">Registration and scopes ↗</a></p>
+<p><b>Check permission.</b> Request <code>openid profile email offline_access resource.invoke chatgpt.tokens.use.direct</code>. Validate the ID token and granted scopes before enabling inference. Store rotating credentials in the OS keychain, keep them out of the React app, game state and logs, and provide Disconnect. No reuse of Codex credentials.</p>
+<p><b>Play one decision.</b> List available models with the authorized token. Send a single seat’s permitted input to <code>POST /v1/responses</code> with <code>store: false</code> and <code>stream: true</code>. Wait for <code>response.completed</code> before validating the result. Discard partial output and stale turns. Keep memory in the game. <a href="https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference">Official Go example ↗</a></p></details>
+<details><summary>Billing, privacy &amp; remote hosting</summary><p>Scope authorization to this local test. Display the model, usage source, attempt counter and Manage usage next to the controls. Explain that selected chat and private seat observations go to OpenAI. Use fictional fixtures for the first run. Do not send real players’ chat without notice and consent. <a href="https://developers.openai.com/siwc/ui-ux-guidelines">Usage interface guidance ↗</a></p>
+<p>Keep this provider off on the shared Fly deployment. OpenAI directs paid or remotely hosted apps to its interest form. Evaluate that route separately before offering it online. Do not upload a personal token to fund public rooms. Keep OpenRouter opt-in only, with separate configuration. <a href="https://developers.openai.com/siwc/token-sharing-open-source">Hosting guidance and interest form ↗</a></p></details>
+<details><summary>Acceptance test · No surprise provider spending</summary><p>Mock refusal, identity-only grant, expired token, interrupted stream, plan limit, 30th request and a late reply after a reconnect. Assert zero calls to OpenRouter in every case. Check that no 31st request escapes during simultaneous votes. Verify that disconnecting clears local credentials and cancels queued work. Then run one explicitly authorized scene and compare its request log with ChatGPT usage settings.</p></details>
+</section>
+<section id="build"><div class="tag">07 / Implementation guide · Proposed changes</div>
+<h2>Follow one vote through the code.</h2>
+<p class="intro">Start on <code>main</code>. Get one human and four local bots through a complete election before introducing model calls. The key change is to make the server offer each seat a list of legal choices. Every player picks from that same interface.</p>
+<div class="options"><a href="#files">Files</a> · <a href="#wire">Messages</a> · <a href="#brain">Agent logic</a> · <a href="#restore">Recovery</a> · <a href="#checks">Tests</a></div>
+<div class="flow"><div><small>Input →</small><b>React or bot</b>Submit a choice for one open decision. The socket or worker identifies the seat.</div><div><small>Serialize →</small><b>Game.Run</b>Read one command at a time. Check its owner, receipt and legal options.</div><div><small>Commit →</small><b>Apply + save</b>Build the next state. Save it with events and the receipt in one transaction.</div><div><small>Deliver ↺</small><b>Project per seat</b>Send a private receipt and filtered views. Start jobs only for new work.</div></div>
+<div class="options" id="trace"><button>Vote accepted</button><button>Reply lost</button><button>Bot returns late</button></div>
+<div class="demo" style="margin:0 0 36px"><div class="room"><small>Example trace · Last ballot · 2 yes, 2 no</small><div id="timeline" aria-live="polite"></div></div><div class="notes" id="invariant" aria-live="polite"></div></div>
+<h3 id="files">1. Change these files in order</h3>
+<p>Paths below are relative to <code>backend/internal/</code> unless marked web. “New” means proposed. Keep a single Go process and the existing React app. Run new rooms on protocol v2 alongside v1 until old matches finish.</p>
+<div class="worklist">
+<article><small>PR 1 · Rules and privacy</small><h3>Remove socket writes from rule handling</h3><p>In <code>game/game.go</code>, extract the switch in <code>ProcessActionMessage</code> into <code>game/rules.go</code> (new). Give it an isolated copy of state, including nested slices and maps. Return domain events and the candidate state. Replace every direct broadcast and private response, including investigation and peek, with audience-scoped events.</p>
+<p>In <code>models/view.go</code> (new), construct <code>SeatView</code> from an allowlist. Include public seats, board, counts, phase, chat, own role, permitted allies, private observations and open choices. Exclude deck order, discarded values, other hands and unrevealed ballots. Use it in <code>messages/game_state_message.go</code> for join, update and reconnect. Define a separate postgame reveal.</p></article>
+<article><small>PR 2 · Identity and delivery</small><h3>Move every mutation into Game.Run</h3><p>In <code>handlers/game.go</code>, issue an opaque seat session via an HttpOnly, SameSite cookie on join. Use Secure in production. Keep the invite code public. In <code>handlers/play_ws.go</code>, check origin and room membership before upgrade. Bind the authenticated seat and server-issued connection generation to each command. Remove player credentials from URLs.</p>
+<p>Replace <code>ActionChan</code> with a typed inbox for join, attach, detach, choice, chat, timer and worker results. Each connection gets one writer with a bounded queue. On overflow close that connection and require a fresh view. Only a matching generation can disconnect a seat. Route HTTP lobby changes through the inbox too.</p></article>
+<article><small>PR 3 · Playable local bots</small><h3>Port seating and build a local player</h3><p>Use <code>origin/bots</code> for add/remove controls, host checks and bot labels. Rebuild its <code>bot/types.go</code> around the filtered input below. Add <code>bot/local.go</code> for legal fallback and <code>game/scheduler.go</code> for dispatch. Track bots by stable seat ID. Never wait for a bot socket or retain pointers into a resizable player slice.</p>
+<p>In <code>web/src/hooks/useGameState.ts</code>, track the last snapshot and pending commands. In <code>useWebSocket.ts</code>, stop old callbacks after cleanup. In <code>pages/Play.tsx</code>, read the seat from the snapshot. Render <code>ActionPanel.tsx</code> from options and keep <code>ChatPanel.tsx</code> mounted during reconnect.</p></article>
+<article><small>PR 4 · Durable rooms</small><h3>Make a receipt survive a restart</h3><p>Add <code>game/store.go</code> and an integration test. Start with an in-memory implementation for PRs 1–3. Add PostgreSQL before testing restart recovery. Load active rooms through <code>game/manager.go</code>. Keep the v2 rollout behind a room-level flag until recovery passes.</p></article>
+<article><small>PR 5 · Optional model</small><h3>Turn on a single saved scene first</h3><p>Add <code>bot/chatgpt.go</code> and a local-only sign-in handler. Register the routes in <code>routes/routes.go</code> only when explicitly enabled on loopback. Bind provider status, connect and disconnect to the local operator. Return a sanitized status and call count to React. Follow the <a href="#signin">consent and streaming contract</a>. No model credentials belong in a room snapshot.</p></article>
+</div>
+<h3 id="wire">2. Define the wire contract</h3>
+<p>Serve new sockets at <code>/api/v2/play?game=KITE</code>. Define messages in Go under <code>messages/</code>. Generate React types with <code>make types</code> from <code>backend/</code>. The examples show only the fields involved in the last ballot.</p>
+<div class="codepair"><div><small>Server → Kit only · snapshot excerpt</small><pre>{
+  "type": "snapshot",
+  "seq": 81,
+  "self": "s3",
+  "phase": "election",
+  "votes_in": 4,
+  "decision": {
+    "id": "d17",
+    "options": ["yes", "no"]
+  }
+}</pre></div>
+<div><small>Kit → server · then private receipt</small><pre>{
+  "type": "choose",
+  "command_id": "c42",
+  "decision_id": "d17",
+  "option_id": "yes"
+}</pre><pre>{
+  "type": "ack",
+  "command_id": "c42",
+  "seq": 82
+}</pre></div></div>
+<p><b>Three IDs solve different problems.</b> The room sequence advances once per committed batch. The decision ID stays valid across unrelated chat and other seats’ votes. A command ID identifies one submission and stays the same on retry. Use random unique IDs in production. The short values here make the trace readable.</p>
+<details open><summary>Validation order inside the room loop</summary><pre>1  Reject stale controller or wrong room.
+2  Look up (room, seat, command_id).
+   Same payload → return saved receipt.
+   Different payload → id_conflict.
+3  Find the seat’s open decision.
+   Missing or replaced → decision_closed.
+4  Resolve option_id against the current menu.
+   Unknown → illegal_option.
+5  Apply once. Close decision. Resolve phase.
+6  Commit snapshot + events + receipt.
+   Failed write → retryable, no broadcast.
+7  Publish the new view and private receipt.
+   Enqueue new work after commit.</pre>
+<p>For chat send <code>{type, command_id, text, reply_to?}</code> with type <code>chat</code>. Apply the same deduplication, then check speaking rights, message length and reply visibility instead of a decision. Return <code>{type: "reject", command_id, code}</code> on rejection. Refresh the view after a closed decision. Never silently resubmit a different choice.</p></details>
+<details><summary>What counts as a legal option in each phase?</summary>
+<p><b>Nomination.</b> Offer eligible seat IDs after excluding executed and term-limited players and the president. Resolve IDs to current indices only inside the rules layer. Open one independent ballot per living player.</p>
+<p><b>Election.</b> Accept one yes or no per ballot. Reveal once all eligible votes arrive. Check the elected-role win before drawing. On failure advance the tracker and test the third-failure policy path. Reuse board thresholds from <code>models/board.go</code>.</p>
+<p><b>Legislation.</b> Issue distinct opaque discard handles for three cards, then two. Only the acting officer gets handle-to-color mappings. Even equal colors have separate handles. Expire them on transition and enact the remaining card.</p>
+<p><b>Executive.</b> Derive the menu from the pending power. Offer only valid targets or a private result acknowledgment. Resume the correct president after a special election. Clear all outstanding jobs and menus at game over. Exclude veto until its empty handlers have rules and tests.</p></details>
+<h3 id="brain" style="margin-top:32px">3. Make agent choices inspectable</h3>
+<p>Split the agent into a local policy, per-seat memory and an optional model. The local policy must finish a game on its own. The model handles open-ended dialogue and contested choices. The room owns the final decision.</p>
+<pre>// Proposed Go interfaces · bot/types.go
+type Decision struct {
+    ID      string
+    View    models.SeatView
+    Options []Option
+    Memory  []Observation
+}
+
+type Choice struct {
+    OptionID string
+    Evidence []string
+}
+
+type Provider interface {
+    Choose(context.Context, Decision) (Choice, error)
+    Speak(context.Context, SpeechBrief) (Line, error)
+}</pre>
+<p>Build a fresh immutable input for every job. The scheduler holds the job ID, controller generation and decision ID outside the model. Attach them to the returned result. A model supplies an option ID and supporting observation IDs only. Do not accept a seat, phase or action type invented by a model.</p>
+<div class="worklist">
+<article><small>On a committed event</small><h3>Update Kit’s memory</h3><p>Store observation ID, round, source event, speaker, subject, kind, visibility and expiry. Kit’s private two-red hand is a fact. Mara’s account is a claim. Eli’s promise is a commitment with a trigger, “next nomination by Eli,” and condition, “target differs from Mara.” Resolve it once when the trigger fires.</p><p>Use structured tags for bot claims. For human messages, prefer explicit replies and mentions. Keep uncertain interpretations as attributed quotes. Never turn an unverified chat claim into a game fact. Retrieve the current dispute, a relevant promise and the latest direct evidence before filling remaining context.</p></article>
+<article><small>On a human question</small><h3>Schedule one speaker</h3><p>Rank a direct addressee ahead of a contradicted witness, then an eligible skeptic. Break ties by least recent speech and a seeded seat order. Skip the last speaker unless asked directly. Give the winner a speech brief with public lines, an allowed claim, voice and reply ID. No raw hand or hidden role goes into the phrasing call.</p><p>Return silence or one line linked to a visible event. Reject duplicate text and stale reply IDs. A new human message cancels the pending line and reruns ranking. Charge a dispatched request even if canceled.</p></article>
+</div>
+<div class="demo" style="margin:24px 0 32px"><div class="room"><small>Local policy · Adjustable test fixture</small><h3 style="margin-top:16px">Would Kit vote yes?</h3>
+<label><input type="checkbox" id="pledge" checked> Eli promises to exclude Mara (+2)</label>
+<label><input type="checkbox" id="broken"> Eli previously broke a promise (−2)</label>
+<label><input type="checkbox" id="chaos"> Two failed elections already (+1)</label>
+<p style="font-size:14px">Start at −1 because Eli defended Mara. Vote yes above zero. At zero Kit plays cautiously and votes no. These weights are proposed test values.</p></div><div class="notes" id="score" aria-live="polite"></div></div>
+<details open><summary>Which decisions need an inference request?</summary><p>Resolve a single legal move locally. For multiple options, rank nominations by trust and expected support, evaluate ballots with the seat’s own evidence, and rank discards by the remaining hand’s team value. For executive choices, favor information about uncertain seats or action against likely threats. Use stable seeded tie-breaking. Restrict all inputs to what that role may know.</p>
+<p>In the first model experiment, enable only close ballots (absolute score ≤ 1) and directed speech. At debate close, freeze the evidence for each uncast bot vote. Reserve a call in the room loop before dispatch. Skip if no budget remains. On error, invalid option or four-second timeout, commit the local choice through the same validator. Drop late results. Record option, evidence IDs, latency and fallback category in private test logs.</p></details>
+<h3 id="restore" style="margin-top:32px">4. Recover without replaying a vote</h3>
+<div class="codepair"><div><small>PostgreSQL · Proposed keys</small><pre>rooms
+  PK room_id
+  seq, snapshot, expires_at
+events
+  PK room_id, seq, ordinal
+  audience, kind, payload
+receipts
+  PK room_id, seat_id, command_id
+  payload_hash, seq, reply</pre></div><div><small>React · Pending action states</small><pre>click → pending → confirmed
+             ↓
+         disconnected
+             ↓
+       resume + lookup
+       ├ receipt → confirmed
+       ├ open → retry same ID
+       └ closed → expired</pre></div></div>
+<p>Persist the shuffled deck, seat assignments, pending decisions, deadlines, memory and reserved request count in a private snapshot. Update only if the previous sequence matches. On conflict, stop the stale owner and reload. Keep receipts for the room lifetime. Persist no sockets, raw session cookies or OAuth tokens.</p>
+<p>On reconnect, send the last seen sequence and pending command IDs. Return a fresh seat view, missed public events and matching private receipts. If the server restarted, rebuild indexes and timers, mark humans offline and replace outstanding worker generations. For an interrupted paid call, use local fallback to avoid billing twice. A reconnect before a substitute commits transfers control back and replaces its decision ID.</p>
+<h3 id="checks" style="margin-top:30px">5. Verify the first pull request</h3>
+<p>Write these cases before switching the UI. Use a fake clock, deterministic deal and stub provider. No credentials or network calls are needed for the rules tests.</p>
+<div class="worklist">
+<article><small>Rules · game/rules_test.go</small><p>Deal five seats. Start at 2–2 with Kit pending. Submit yes twice. Assert one election result, one draw of three, one receipt for the repeated ID and one president-only hand. Reuse the ID with no and expect a conflict.</p></article>
+<article><small>Privacy · models/view_test.go</small><p>Serialize every seat view with distinctive hidden fixtures. Assert only allowed fields survive. Swap unseen deck order and an opponent’s pending vote. The observer’s view and bot input must remain identical.</p></article>
+<article><small>Races · game/room_test.go</small><p>Attach two tabs, close the older one, then disconnect two humans while bots are seated. Assert phase preservation. Advance grace, reconnect and deliver the delayed substitute result. Verify exactly one controller can act.</p></article>
+<article><small>Recovery · game/store_test.go</small><p>Kill the test owner after commit and before acknowledgment. Reload, retry and compare receipt, event count and deck length. Inject a failed transaction and verify nothing was published.</p></article>
+</div>
+<pre># From the repository root after implementing the changes
+(cd backend &amp;&amp; make types &amp;&amp; go test -race ./...)
+(cd web &amp;&amp; npm run lint &amp;&amp; npm run build)</pre>
+<p>For the first browser test, open two separate browser profiles, add three bots and cut one connection after voting. Confirm the other player can continue, the returning player sees their original vote and the network response contains no other seat’s private cards.</p>
+</section>
+<section id="plan"><div class="tag">08 / Release sequence</div><h2>Prove it at one table first.</h2><p class="intro">First playable slice → two friends, three bots, one complete five-seat game. Refresh during a vote, challenge a claim, then check the replay together.</p>
+<div class="steps">
+<div><span><b>Repair room ownership</b>Bring over bot seating selectively. Add explicit private views, a shared legality check and a single room loop. Record the current failures as regression tests.</span><span><b>Gate · correctness</b>Test double disconnect, late close, two tabs, missing human, accepted vote and stale result. No hidden deck, discard, foreign hand, pending vote or notes in any unauthorized view.</span></div>
+<div><span><b>Finish games locally</b>Drive all seats with a seeded local policy. Cover failed elections, role wins, private picks, every board power and execution. Hide unfinished veto actions until implemented.</span><span><b>Gate · simulation</b>Run 1,000 seeded games across 5–10 seats. Zero stuck rooms, illegal commits or replay differences. Save failing seeds. Verify restart and duplicate delivery with fault injection.</span></div>
+<div><span><b>Make a question matter</b>Enable the local ChatGPT provider behind a flag. Verify the spending controls on a saved scene first. Add the claim ledger, speaker selection and delayed ballots. Compare the same deals with and without memory.</span><span><b>Gate · behavior</b>Review 30 paired scenes. Tag direct answers, repeated lines, grounded callbacks, changed decisions and credible refusals. Require zero private leaks and at least 80% relevant answers to direct questions.</span></div>
+<div><span><b>Play with friends</b>Run ten mixed phone and desktop games. Drop Wi-Fi, background a tab and restart the server. Ask each human what changed their vote and whether they’d play again.</span><span><b>Gate · proposed targets</b>At least 9 of 10 games finish without a manual reset. Restore the seat within 5 seconds of network recovery at p95. At least 7 of 10 tables recall a specific exchange that affected play.</span></div>
+</div><p><small>All gates are proposed tests. No benchmark results are implied.</small></p></section>
+<footer class="row"><small>Secret Dictator &nbsp; / &nbsp; Design review</small><a href="#">Back to top ↑</a></footer></main>
+<script>
+const by=id=>document.getElementById(id);
+function choose(id,render){const buttons=[...by(id).querySelectorAll('button')];function select(i){buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));render(i)}buttons.forEach((b,i)=>b.onclick=()=>select(i));select(0)}
+const paths=[
+[['You','Eli, next time you’re president, will you leave Mara out?'],['Eli','yeah. if i pick her you can bury me with this message'],['Kit','fine. saving that.'], 'Kit changes his mind.', 'Eli puts his next nomination on the line. Kit still distrusts Mara, but he can test Eli’s promise later.', 'Next time Eli holds office, resurface this message before he picks.'],
+[['You','Kit, you trashed the blue. Just admit it.'],['Kit','then why am i the one asking eli to stop defending her?'],['Mara','exactly. vote it down and give me a better pair.'], 'Kit digs in.', 'You took Mara’s word for it. Kit knows what he received. He now doubts your judgment as well as Eli’s.', 'Kit asks Jo for a different partner. Mara has moved attention away from her discard.'],
+[['You','[You let the argument sit.]'],['Jo','kit?'],['Kit','still no.'], 'Suspicion wins.', 'Eli distanced himself from Mara but offered nothing Kit could check. Kit sees no reason to change his vote.', 'Carry the dispute into the next nomination. Leave room for a human to reopen it.']
+];
+choose('choices',i=>{const p=paths[i];by('talk').innerHTML=p.slice(0,3).map(([n,t])=>'<div class="line"><span class="face">'+n[0]+'</span><div><small>'+n+(n==='You'?' · Human':' · Bot')+'</small>'+t+'</div></div>').join('');
+by('outcome').innerHTML='<h3>'+p[3]+'</h3><p>'+p[4]+'</p><div class="bar">'+['You','Eli','Kit','Mara','Jo'].map((n,j)=>{const no=j===3||j===4||j===2&&i>0;return '<b class="'+(no?'no':'')+'">'+n+'<br>'+(no?'No':'Yes')+'</b>'}).join('')+'</div><small>'+(i?'2–3 · Failed election':'3–2 · Government elected')+'</small><p class="result">'+p[5]+'</p><details><summary>Reveal the deal</summary><p>Mara drew two red and one blue, discarded blue and framed Kit. Jo is her ally. Jo nominated a liberal to look cooperative and then voted against the pair. That public vote gives the table a new lead.</p></details>'});
+const states=[
+['Sam · offline','Sam has 28s to reconnect','Your vote is saved. Three of five ballots are in. Eli can still vote.','Keep the election open','Sam has not voted. His phone loses signal. The room still accepts chat and ballots. If Sam had already voted, there would be no reason to wait for his connection.','Start a 30-second grace period only for the missing decision. The countdown is server-owned.'],
+['Sam · bot','A substitute is voting','Four ballots are in. Sam’s temporary bot has the last decision.','Transfer control once','This room opted into cover before the deal. The substitute gets Sam’s permitted game observations and public chat. It cannot see unsent drafts or anyone else’s ballot.','Issue a new decision ID. If Sam reconnects before commit, revoke the job and return the choice. Ignore late results.'],
+['Sam · back','Sam is back at the table','The proposal passed 3–2. Sam’s substitute voted yes. Jo is choosing a discard.','Return the same seat','Sam receives a private recap and resumes control. The committed vote stands. Jo’s cards stay private. Nobody needs to resend a vote or rejoin the room.','Retire the substitute and invalidate its outstanding work. A delayed close from Sam’s old phone has no effect.']];
+choose('network',i=>{const s=states[i];by('preview').innerHTML='<div class="row"><small>Room KITE &nbsp; / &nbsp; Round 06</small><small>Cover on</small></div><div class="seats"><span>You</span><span>Jo</span><span>Kit</span><span>Eli</span><span>'+s[0]+'</span></div><h3>'+s[1]+'</h3><p>'+s[2]+'</p>';by('explain').innerHTML='<small class="tag">Illustrated recovery · 0'+(i+1)+'</small><h3 style="margin-top:14px">'+s[3]+'</h3><p>'+s[4]+'</p><p>'+s[5]+'</p>'});
+const authStates=[
+['Sign in with ChatGPT','Optional · Local tests only','Use your plan or credits for bot decisions and replies.','Start with local bots','Declining consent or granting identity only keeps the game playable locally. Offer a separate action to enable plan usage.'],
+['Using ChatGPT plan','Test scene · 1 of 3 requests','Kit replied. One rebuttal and one ballot remain.','Make usage visible','Show Manage usage and Disconnect beside the model choice. Keep OpenRouter disabled for the entire test.'],
+['Usage limit reached','Local bots active','No more requests will be sent. Your game can continue.','Keep the room moving','Offer Manage usage first. Cancel queued calls and switch to legal local actions. Skip generated chat. Require explicit re-enabling after the limit clears.']];
+choose('auth',i=>{const s=authStates[i];by('account').innerHTML='<small>Provider preview · '+s[1]+'</small><h3>'+s[0]+'</h3><p>'+s[2]+'</p><small>OpenRouter off</small>';by('policy').innerHTML='<h3>'+s[3]+'</h3><p>'+s[4]+'</p>'});
+const traces=[
+[['Kit submits yes','Command c42 refers to open ballot d17.'],['The room commits batch 82','The result is 3–2. Jo receives a private hand.'],['Kit receives the receipt','Clear pending c42. Only Jo sees discard options.']],
+[['The room commits batch 82','Kit loses Wi-Fi before the receipt arrives.'],['The new socket retries c42','Look up the saved receipt before checking the closed ballot.'],['Return the original sequence','Acknowledge 82. No more cards are drawn.']],
+[['A substitute starts work','The worker holds d17 for Kit during a disconnect.'],['Kit returns before commit','Revoke the substitute and reissue the ballot as d18.'],['The old worker sends yes','Reject d17. Kit still owes a vote. No result is revealed.']]];
+choose('trace',i=>{by('timeline').innerHTML=traces[i].map(([title,body],j)=>'<div class="line"><span class="face">'+(j+1)+'</span><div><b>'+title+'</b><br>'+body+'</div></div>').join('');by('invariant').innerHTML='<small>What the test must prove</small><h3>'+['One draw.','Same receipt.','No ghost vote.'][i]+'</h3><p>'+['The final vote, result and private draw succeed or fail together.','A retry is safe even after the room has moved on to legislation.','The room checks who owns the decision at commit time, even when cancellation arrives too late.'][i]+'</p><div class="result">'+(i===2?'Election · 4 of 5 cast':'Legislation · 3 cards drawn')+'</div>'});
+function scoreKit(){const score=-1+2*by('pledge').checked-2*by('broken').checked+Number(by('chaos').checked);by('score').innerHTML='<small>Kit · Local ballot</small><h3>'+score+' → '+(score>0?'Yes':'No')+'</h3><p>'+(Math.abs(score)<=1?'Close vote. A model may reconsider if enabled and within budget.':'Clear preference. Resolve locally and save the call.')+'</p><div class="result">'+(score>0?'3–2 · Jo draws three':'2–3 · '+(by('chaos').checked?'Third failure, enact top card':'Advance the election tracker'))+'</div>'}
+for(const id of ['pledge','broken','chaos'])by(id).onchange=scoreKit;
+scoreKit();
+</script></body></html>

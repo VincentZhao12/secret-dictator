@@ -12,7 +12,7 @@ import {
 } from "../components";
 import "../App.css";
 import { useMutation } from "@tanstack/react-query";
-import { makePostRequest } from "@util/MakeRequest";
+import { makePostRequest } from "@util/makeRequest";
 import { type JoinGameResponse, type JoinGameRequest } from "@types";
 
 function JoinGame() {

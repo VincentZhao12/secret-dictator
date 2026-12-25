@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Button } from "./Button";
 import { PolicyCard } from "./PolicyCard";
 import { FaThumbsUp, FaThumbsDown, FaPlay } from "react-icons/fa";
 import type { GameState, ActionMessage } from "../types";
 import {
   ActionVote,
+  ActionNominate,
   ActionLegislate,
   ActionEndTurn,
   ActionStartGame,
@@ -52,10 +53,17 @@ export function ActionPanel({
     return currentPlayerIndex === requiredIndex;
   };
 
+  const president = gameState.players[gameState.president_index]?.username;
+  const nominee = gameState.players[gameState.nominee_index]?.username;
+  const isExecution = gameState.phase === Executive && gameState.pending_action === ActionExecution;
+  const choosingPlayer = (gameState.phase === Nomination || isExecution) &&
+    currentPlayerIndex === gameState.president_index;
+  const alive = gameState.players.filter((p) => !p.is_executed).length;
+
   const getPhaseTitle = () => {
     switch (gameState.phase) {
       case Election:
-        return "ELECTION - Vote on the Government";
+        return `ELECT ${president} + ${nominee}?`;
       case Legislation1:
         return "LEGISLATION - President selects 2 policies";
       case Legislation2:
@@ -63,7 +71,7 @@ export function ActionPanel({
       case Executive:
         return "EXECUTIVE ACTION";
       case Nomination:
-        return "NOMINATION - President nominates a chancellor";
+        return choosingPlayer ? "NOMINATE A CHANCELLOR" : `${president} is choosing a chancellor`;
       case Setup:
         return "SETUP - Game host sets up the game";
       case GameOver:
@@ -369,50 +377,71 @@ export function ActionPanel({
     );
   };
 
-  return useMemo(
-    () => (
-      <div
-        className={`border-4 border-black rounded-xl p-6 shadow-[6px_6px_0px_black] mb-6 ${
-          isCurrentPlayerDead ? "bg-gray-400/60 opacity-75" : "bg-orange-200/90"
-        }`}
-      >
-        {/* Phase Title */}
-        <div className="text-center mb-4">
-          <h3
-            className={`font-propaganda text-xl tracking-wider ${
-              isCurrentPlayerDead ? "text-gray-600" : "text-black"
-            }`}
-          >
-            {isCurrentPlayerDead ? "YOU ARE DEAD" : getPhaseTitle()}
-          </h3>
-          {isCurrentPlayerDead && (
-            <p className="text-gray-600 font-propaganda text-sm mt-2">
-              You cannot participate in the game
-            </p>
-          )}
-        </div>
-
-        {/* Only show interactive content if player is alive */}
-        {!isCurrentPlayerDead && (
-          <>
-            {/* Start Game Button (Setup Phase) */}
-            {renderStartGameButton()}
-
-            {/* Voting Interface */}
-            {renderVotingInterface()}
-
-            {/* Policy Selection Interface */}
-            {renderPolicySelection()}
-
-            {/* Executive Action Interface */}
-            {renderExecutiveAction()}
-
-            {/* End Turn Button */}
-            {renderEndTurnButton()}
-          </>
+  return (
+    <div
+      className={`border-4 border-black rounded-xl p-6 shadow-[6px_6px_0px_black] mb-6 ${
+        isCurrentPlayerDead ? "bg-gray-400/60 opacity-75" : "bg-orange-200/90"
+      }`}
+    >
+      {currentPlayer && gameState.players.some((p) => p.is_bot) && (
+        <p className="text-center text-sm uppercase font-bold tracking-wider mb-3">
+          Solo · Your role: {currentPlayer.role}
+        </p>
+      )}
+      {/* Phase Title */}
+      <div className="text-center mb-4">
+        <h3
+          className={`font-propaganda text-xl tracking-wider ${
+            isCurrentPlayerDead ? "text-gray-600" : "text-black"
+          }`}
+        >
+          {isCurrentPlayerDead ? "YOU ARE DEAD" : getPhaseTitle()}
+        </h3>
+        {isCurrentPlayerDead && (
+          <p className="text-gray-600 font-propaganda text-sm mt-2">
+            You cannot participate in the game
+          </p>
         )}
       </div>
-    ),
-    [gameState, currentPlayerId, selectedCard, onAction, isCurrentPlayerDead]
+
+      {/* Only show interactive content if player is alive */}
+      {!isCurrentPlayerDead && (
+        <>
+          {/* Start Game Button (Setup Phase) */}
+          {renderStartGameButton()}
+
+          {choosingPlayer && (
+            <div className="flex flex-wrap gap-2 justify-center">
+              {gameState.players.map((player, index) => {
+                if (player.is_executed || index === currentPlayerIndex) return null;
+                if (!isExecution && (index === gameState.prev_chancellor_index ||
+                  (alive > 5 && index === gameState.prev_president_index))) return null;
+                return (
+                  <Button key={index} size="sm" variant="secondary"
+                    onClick={() => onAction({
+                      action: isExecution ? ActionExecution : ActionNominate,
+                      target_index: index,
+                      base_message: { sender_id: currentPlayerId, type: MessageTypeAction },
+                    })}>
+                    {isExecution ? "Execute" : "Nominate"} {player.username}
+                  </Button>
+                );
+              })}
+            </div>
+          )}
+          {/* Voting Interface */}
+          {renderVotingInterface()}
+
+          {/* Policy Selection Interface */}
+          {renderPolicySelection()}
+
+          {/* Executive Action Interface */}
+          {renderExecutiveAction()}
+
+          {/* End Turn Button */}
+          {renderEndTurnButton()}
+        </>
+      )}
+    </div>
   );
 }

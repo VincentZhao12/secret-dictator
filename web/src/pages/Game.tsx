@@ -170,6 +170,9 @@ function PlayerCard({
         >
           {player.username.toUpperCase()}
         </span>
+        {player.is_bot && (
+          <div className="mt-1 text-xs font-bold tracking-widest">BOT</div>
+        )}
         {isCurrentPlayer && (
           <div className="mt-1">
             <span className="inline-block bg-green-500 text-white px-2 py-0.5 rounded-full text-xs font-propaganda font-bold border-2 border-black shadow-[2px_2px_0px_black]">
@@ -206,7 +209,7 @@ function PlayerRow({
       <div className="flex justify-start space-x-4 min-w-max px-4">
         {players.map((player, index) => (
           <PlayerCard
-            key={player.id}
+            key={index}
             player={player}
             index={index}
             isPresident={index === presidentIndex}
@@ -257,6 +260,7 @@ export default function Game({
   };
 
   const handlePlayerClick = (playerIndex: number) => {
+    if (isCurrentPlayerDead || currentPlayerIndex !== state.president_index) return;
     switch (state.phase) {
       case Nomination:
         onAction({
@@ -300,10 +304,10 @@ export default function Game({
     <>
       {/* Game Over Overlay */}
       {state.phase === GameOver && state.winner && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center backdrop-blur-sm">
-          <div className="max-w-2xl w-full mx-4">
+        <div className="fixed inset-0 bg-black/80 z-50 flex items-start overflow-y-auto py-6 justify-center backdrop-blur-sm">
+          <div className="max-w-2xl w-full mx-4 my-auto">
             <div
-              className={`border-8 border-black rounded-2xl p-12 shadow-[12px_12px_0px_black] ${
+              className={`border-8 border-black rounded-2xl p-4 md:p-10 shadow-[12px_12px_0px_black] ${
                 state.winner === TeamLiberal
                   ? "bg-gradient-to-br from-blue-400 to-blue-600"
                   : state.winner === TeamFascist
@@ -427,7 +431,7 @@ export default function Game({
       )}
 
       {/* Full screen overlay for dead players */}
-      {isCurrentPlayerDead && (
+      {isCurrentPlayerDead && state.phase !== GameOver && (
         <div className="fixed inset-0 bg-black/30 z-50 pointer-events-none">
           {/* Execution alert in bottom right */}
           <div className="absolute bottom-6 right-6">
@@ -449,7 +453,7 @@ export default function Game({
       )}
 
       <Container>
-        <div className="w-full space-y-6">
+        <div className="w-full min-w-0 space-y-6">
           {/* Players Row */}
           <PlayerRow
             players={state.players}
@@ -464,7 +468,7 @@ export default function Game({
           {/* Main Game Area - Board and Action Panel side by side */}
           <div className="flex flex-col lg:flex-row gap-6 items-start">
             {/* Game Board */}
-            <div className="flex-1">
+            <div className="flex-1 min-w-0 max-w-full overflow-x-auto pb-3">
               <Board
                 board={state.board}
                 deckCount={state.deck?.length || 0}
@@ -482,7 +486,7 @@ export default function Game({
               <ChatPanel
                 chatHistory={state.chat_history ?? []}
                 currentPlayerId={currentPlayerId}
-                onSend={handleChatSend}
+                onSend={state.players.some((p) => p.is_bot) || isCurrentPlayerDead ? undefined : handleChatSend}
               />
             </div>
           </div>

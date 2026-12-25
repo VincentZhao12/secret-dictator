@@ -106,7 +106,7 @@ func (state *GameState) AddPlayer(id string, username string) (*Player, error) {
 		return nil, repository.ErrGameFull
 	}
 
-	if state.Phase != Setup && (state.Phase == Paused && state.ResumePhase == Setup) {
+	if state.Phase != Setup {
 		return nil, repository.ErrGameInProgress
 	}
 
@@ -205,54 +205,14 @@ func (state *GameState) ShuffleDeck() {
 }
 
 func (state *GameState) RevealPlayer(viewer Player, revealed Player) GameState {
-	obfuscatedState := *state
-
-	// Deep copy deck
-	obfuscatedState.Deck = append([]Card(nil), state.Deck...)
-
-	// Deep copy discard
-	obfuscatedState.Discard = append([]Card(nil), state.Discard...)
-
-	// Deep copy chat history without leaking player IDs
-	obfuscatedState.ChatHistory = make([]ChatEntry, len(state.ChatHistory))
-	for i, chat := range state.ChatHistory {
-		if chat.SenderID != viewer.ID {
-			chat.SenderID = ""
-		}
-		obfuscatedState.ChatHistory[i] = chat
-	}
-
-	// Hide peeked cards unless viewer is the peeker
-	peeker := obfuscatedState.GetPlayer(obfuscatedState.PeekerIndex)
-	if peeker != nil && viewer.ID != peeker.ID {
-		obfuscatedState.PeekedCards = nil
-	}
-
-	// Obfuscate players
-	obfuscatedState.Players = make([]Player, len(state.Players))
-	for i := range obfuscatedState.Players {
-		p := state.Players[i]
-
-		// Hide roles based on viewer/revealed relationship
-		if viewer.Role == RoleLiberal && p.ID != viewer.ID && p.ID != revealed.ID {
-			p.Role = RoleHidden
-		} else if viewer.Role == RoleFascist && p.Role == RoleLiberal && p.ID != viewer.ID && p.ID != revealed.ID {
-			p.Role = RoleHidden
-		}
-
-		// Hide IDs of other players (optional)
-		if p.ID != viewer.ID {
-			p.ID = ""
-		}
-
-		obfuscatedState.Players[i] = p
-	}
-
-	return obfuscatedState
+	view := state.ObfuscateGameState(viewer)
+	view.Players[state.PlayerIndexMap[revealed.ID]].Role = revealed.Role
+	return view
 }
 
 func (state *GameState) ObfuscateGameState(p Player) GameState {
 	obfuscatedState := *state
+	obfuscatedState.PlayerIndexMap = nil
 
 	if p.ID != state.HostID {
 		obfuscatedState.HostID = ""
@@ -261,13 +221,13 @@ func (state *GameState) ObfuscateGameState(p Player) GameState {
 	// Obfuscate deck
 	obfuscatedState.Deck = make([]Card, len(state.Deck))
 	for i := range obfuscatedState.Deck {
-		obfuscatedState.Deck[i] = state.Deck[i]
+		obfuscatedState.Deck[i] = CardHidden
 	}
 
 	// Obfuscate discard pile
 	obfuscatedState.Discard = make([]Card, len(state.Discard))
 	for i := range obfuscatedState.Discard {
-		obfuscatedState.Discard[i] = state.Discard[i]
+		obfuscatedState.Discard[i] = CardHidden
 	}
 
 	// Deep copy chat history without leaking player IDs
@@ -289,7 +249,7 @@ func (state *GameState) ObfuscateGameState(p Player) GameState {
 	obfuscatedState.Players = make([]Player, len(state.Players))
 	for i := range obfuscatedState.Players {
 		player := state.Players[i]
-		if p.Role != RoleFascist && p.ID != player.ID {
+		if state.Phase != GameOver && p.Role != RoleFascist && p.ID != player.ID {
 			player.Role = RoleHidden
 		}
 
@@ -299,7 +259,7 @@ func (state *GameState) ObfuscateGameState(p Player) GameState {
 		obfuscatedState.Players[i] = player
 	}
 
-	if state.Votes != nil && state.Phase == Election {
+	if state.Votes != nil && (state.Phase == Election || state.ResumePhase == Election) {
 		obfuscatedState.Votes = make([]VoteResult, len(state.Votes))
 		for i := range obfuscatedState.Votes {
 			if state.Players[i].ID == p.ID {
@@ -379,6 +339,9 @@ func (state *GameState) PlaceCard(card Card) bool {
 		state.PendingAction = &action
 
 		if action == ActionPolicyPeek {
+			if len(state.Deck) == 0 {
+				state.ShuffleDeck()
+			}
 			state.PeekedCards = []Card{state.Deck[0]}
 			state.PeekerIndex = state.PresidentIndex
 		}

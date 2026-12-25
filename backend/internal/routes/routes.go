@@ -37,6 +37,7 @@ func SetupRouter(m *game.Manager, env envs.Env) http.Handler {
 	r.Use(middleware.Timeout(60 * time.Second))
 
 	r.Route("/api/v1", func(api chi.Router) {
+		api.Post("/games/solo", handlers.SoloGame(m))
 		api.Post("/games/create", handlers.CreateGame(m))
 		api.Post("/games/join", handlers.JoinGame(m))
 		api.Get("/play", handlers.Play(m))

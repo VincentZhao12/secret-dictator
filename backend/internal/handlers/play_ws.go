@@ -31,8 +31,6 @@ func Play(Manager *game.Manager) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		conn, err := upgrader.Upgrade(w, r, nil)
 		if err != nil {
-			// TODO: Log failed connections
-			conn.WriteJSON(messages.NewConnectionErrorMessage("server", "Failed to upgrade to WebSocket: "+err.Error(), messages.ConnectionErrorTypeGameInvalid))
 			return
 		}
 		defer conn.Close()
@@ -61,7 +59,7 @@ func Play(Manager *game.Manager) http.HandlerFunc {
 		}
 
 		defer func() {
-			game.DropConnection(playerId)
+			game.DropConnection(playerId, conn)
 			scheduleDeleteGame(Manager, game)
 		}()
 
@@ -87,7 +85,7 @@ func Play(Manager *game.Manager) http.HandlerFunc {
 					fmt.Println("Malformed action message")
 					continue
 				}
-				game.ActionChan <- action
+				game.HandleAction(playerId, conn, action)
 			default:
 				fmt.Println("Unexpected message type")
 			}

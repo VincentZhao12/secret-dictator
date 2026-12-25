@@ -4,7 +4,7 @@ import type { ChatEntry } from "@types";
 interface ChatPanelProps {
   chatHistory: ChatEntry[];
   currentPlayerId: string;
-  onSend: (text: string) => void;
+  onSend?: (text: string) => void;
 }
 
 const senderTextColorClasses = [
@@ -46,7 +46,8 @@ export function ChatPanel({
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
+    const list = endRef.current?.parentElement;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [chatHistory]);
 
   const handleSend = () => {
@@ -55,13 +56,13 @@ export function ChatPanel({
       return;
     }
 
-    onSend(text);
+    onSend?.(text);
     setDraft("");
   };
 
   return (
     <div className="bg-orange-100/90 border-4 border-black rounded-xl shadow-[6px_6px_0px_black] p-4">
-      <h3 className="font-propaganda text-lg tracking-wider mb-3">CHAT</h3>
+      <h3 className="font-propaganda text-lg tracking-wider mb-3">{onSend ? "CHAT" : "TABLE LOG"}</h3>
 
       <div className="h-56 overflow-y-auto bg-white/90 border-3 border-black rounded-lg p-3 space-y-2">
         {chatHistory.length === 0 ? (
@@ -96,7 +97,7 @@ export function ChatPanel({
         <div ref={endRef} />
       </div>
 
-      <div className="mt-3 flex min-w-0 gap-2">
+      {onSend && <div className="mt-3 flex min-w-0 gap-2">
         <input
           type="text"
           value={draft}
@@ -118,7 +119,7 @@ export function ChatPanel({
         >
           SEND
         </button>
-      </div>
+      </div>}
     </div>
   );
 }

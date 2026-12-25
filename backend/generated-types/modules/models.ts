@@ -107,6 +107,7 @@ export interface Player {
   username: string;
   role: PlayerRole;
   is_executed: boolean;
+  is_bot: boolean;
   is_connected: boolean;
 }
 

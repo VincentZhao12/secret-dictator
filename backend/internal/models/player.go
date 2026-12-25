@@ -15,6 +15,7 @@ type Player struct {
 	Username    string     `json:"username"`
 	Role        PlayerRole `json:"role"`
 	IsExecuted  bool       `json:"is_executed"`
+	IsBot       bool       `json:"is_bot"`
 	IsConnected bool       `json:"is_connected"`
 }
 
